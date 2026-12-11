@@ -1,6 +1,7 @@
 package com.genius.snapscribe.domain.model
 
 import androidx.annotation.DrawableRes
+import kotlinx.serialization.Serializable
 import java.time.Instant
 
 enum class SnapSource {
@@ -10,6 +11,7 @@ enum class SnapSource {
     SCANNED,
 }
 
+@Serializable
 enum class EntityType {
     AMOUNT,
     PASSWORD,
@@ -22,6 +24,7 @@ enum class EntityType {
     PHONE,
 }
 
+@Serializable
 data class DetectedEntity(
     val type: EntityType,
     val value: String,
@@ -32,6 +35,7 @@ data class DetectedEntity(
  * Pure Kotlin normalized bounding box (0f..1f relative to image dimensions)
  * so domain models stay free of Android framework graphics dependencies in JVM unit tests.
  */
+@Serializable
 data class NormalizedRect(
     val left: Float,
     val top: Float,
@@ -39,6 +43,7 @@ data class NormalizedRect(
     val bottom: Float,
 )
 
+@Serializable
 data class OcrBlock(
     val text: String,
     val box: NormalizedRect,

@@ -118,7 +118,9 @@
     <string name="home_banner_title">Auto-organizing aktif</string>
     <string name="home_banner_desc">Screenshot baru otomatis dibaca &amp; masuk kategori secara lokal.</string>
     <string name="home_empty_title">Belum ada snap di kategori ini</string>
-    <string name="home_empty_desc">Foto dokumen atau ubah filter kategori untuk melihat arsip lainnya.</string>
+    <string name="home_empty_desc">Foto dokumen atau pindai galeri untuk mulai mengindeks secara lokal.</string>
+    <string name="home_scan_gallery_cta">Pindai Galeri Sekarang</string>
+    <string name="home_scanning_started">Memindai folder pilihan di latar belakang…</string>
     <string name="home_sort_title">Urutkan Arsip</string>
     <string name="home_sort_newest">Terbaru terlebih dahulu</string>
     <string name="home_sort_oldest">Terlama terlebih dahulu</string>
@@ -210,7 +212,11 @@
     <string name="camera_ledger_ready">Pembacaan Cerdas Siap</string>
     <string name="camera_ledger_desc">Deteksi nominal, tanggal, &amp; kata sandi otomatis</string>
     <string name="camera_processing">Membaca teks secara lokal…</string>
-    <string name="camera_gallery_demo">Impor galeri akan membuka pemilih foto di versi penuh</string>
+    <string name="camera_permission_title">Izin Kamera Diperlukan</string>
+    <string name="camera_permission_desc">Izinkan akses kamera untuk memotret struk atau pilih foto langsung dari galeri.</string>
+    <string name="camera_permission_grant">Izinkan Kamera</string>
+    <string name="camera_capture_error">Gagal mengambil foto. Coba lagi atau pilih dari galeri.</string>
+    <string name="camera_no_text_detected">Tidak ada teks terbaca</string>
 
     <!-- Settings Tab -->
     <string name="settings_badge">Nyaman &amp; Jelas</string>

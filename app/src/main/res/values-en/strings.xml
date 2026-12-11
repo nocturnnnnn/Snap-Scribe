@@ -118,7 +118,9 @@
     <string name="home_banner_title">Auto-organizing is active</string>
     <string name="home_banner_desc">New screenshots are read &amp; sorted into categories locally.</string>
     <string name="home_empty_title">No snaps in this category</string>
-    <string name="home_empty_desc">Capture a document or change the category filter to view other slips.</string>
+    <string name="home_empty_desc">Capture a document or scan your gallery to start indexing locally.</string>
+    <string name="home_scan_gallery_cta">Scan Gallery Now</string>
+    <string name="home_scanning_started">Scanning selected folders in the background…</string>
     <string name="home_sort_title">Sort Snaps</string>
     <string name="home_sort_newest">Newest first</string>
     <string name="home_sort_oldest">Oldest first</string>
@@ -210,7 +212,11 @@
     <string name="camera_ledger_ready">Smart Ledger Parsing Ready</string>
     <string name="camera_ledger_desc">Extracts totals, dates &amp; passwords automatically</string>
     <string name="camera_processing">Reading text locally…</string>
-    <string name="camera_gallery_demo">Gallery import opens the photo picker in the full build</string>
+    <string name="camera_permission_title">Camera Permission Needed</string>
+    <string name="camera_permission_desc">Allow camera access to capture receipts or pick a photo directly from your gallery.</string>
+    <string name="camera_permission_grant">Allow Camera</string>
+    <string name="camera_capture_error">Failed to capture photo. Please retry or pick from gallery.</string>
+    <string name="camera_no_text_detected">No readable text detected</string>
 
     <!-- Settings Tab -->
     <string name="settings_badge">Mindful &amp; Calm</string>
