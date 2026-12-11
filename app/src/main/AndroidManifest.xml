@@ -24,6 +24,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SnapScribe.Starting">
 
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr" />
+
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"
