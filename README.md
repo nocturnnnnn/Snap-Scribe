@@ -6,6 +6,26 @@ This beta requires Android 8.0 or later. Open the APK on your phone and allow in
 
 The beta source is in [Snap-Scribe/](Snap-Scribe/). It uses CameraX, on-device text recognition and a local Room database. The project notes below describe the earlier frontend prototype.
 
+## Android demo
+
+Captured on an Android 17 emulator using the signed beta and three sample images. Choose **Continue in Free Offline Mode** to try the app without signing in. Tap any screenshot to enlarge it.
+
+| Welcome | Offline mode | Folder access |
+|---|---|---|
+| [![Welcome](docs/demo/welcome.png)](docs/demo/welcome.png) | [![Offline mode](docs/demo/setup.png)](docs/demo/setup.png) | [![Folder access](docs/demo/folders.png)](docs/demo/folders.png) |
+
+| Saved scans | Camera | Receipt |
+|---|---|---|
+| [![Saved scans](docs/demo/home.png)](docs/demo/home.png) | [![Camera](docs/demo/camera.png)](docs/demo/camera.png) | [![Receipt](docs/demo/original.png)](docs/demo/original.png) |
+
+| Text highlights | Extracted text | Search |
+|---|---|---|
+| [![Text highlights](docs/demo/receipt.png)](docs/demo/receipt.png) | [![Extracted text](docs/demo/text.png)](docs/demo/text.png) | [![Search](docs/demo/search.png)](docs/demo/search.png) |
+
+| Collections | Settings | After repeat import |
+|---|---|---|
+| [![Collections](docs/demo/albums.png)](docs/demo/albums.png) | [![Settings](docs/demo/settings.png)](docs/demo/settings.png) | [![After repeat import](docs/demo/after.png)](docs/demo/after.png) |
+
 ## 📱 Overview & Core Features
 
 **SnapScribe** (`com.genius.snapscribe`) is an **offline-first, zero-learning-curve Android utility application** designed to eliminate **gallery clutter**—where important screenshots and document photos (bank transfer slips, shipping tracking numbers, Wi-Fi passwords, street addresses, and class schedules) get buried under thousands of personal photos and memes.
