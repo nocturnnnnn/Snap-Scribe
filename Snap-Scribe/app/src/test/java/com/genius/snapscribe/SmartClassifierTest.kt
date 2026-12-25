@@ -108,4 +108,28 @@ class SmartClassifierTest {
         assertEquals(SnapCategory.NOTES, snap.category)
         assertTrue(snap.entities.any { it.type == EntityType.DATE })
     }
+
+    @Test
+    fun bringDoesNotMatchBankName() {
+        val note = classifier.classify(
+            lines = listOf("Studio Notes", "Design review", "Friday at 10 AM", "Bring sketches and colour samples."),
+            blocks = emptyList(),
+            image = ImageSource.Uri("content://notes"),
+            source = SnapSource.CAMERA,
+        )
+        assertEquals(SnapCategory.NOTES, note.category)
+        assertEquals("Studio Notes", note.merchantOrTag)
+    }
+
+    @Test
+    fun standaloneBankNameStillMatches() {
+        val slip = classifier.classify(
+            lines = listOf("Bank BRI:"),
+            blocks = emptyList(),
+            image = ImageSource.Uri("content://slip"),
+            source = SnapSource.CAMERA,
+        )
+        assertEquals(SnapCategory.RECEIPTS, slip.category)
+        assertEquals("BRI", slip.merchantOrTag)
+    }
 }

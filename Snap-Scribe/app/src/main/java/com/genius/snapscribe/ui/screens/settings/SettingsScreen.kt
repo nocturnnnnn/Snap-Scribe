@@ -549,7 +549,7 @@ fun SettingsScreen(
                         .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    StatusBadge(text = stringResource(R.string.settings_footer_version))
+                    StatusBadge(text = stringResource(R.string.settings_footer_version, com.genius.snapscribe.BuildConfig.VERSION_NAME))
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(R.string.auth_footer_privacy),

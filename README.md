@@ -1,12 +1,13 @@
 # SnapScribe
 
-[**Download SnapScribe 1.0.0-beta.1 for Android**](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v1.0.0-beta.1/SnapScribe-1.0.0-beta.1.apk) · [Release notes and checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/tag/v1.0.0-beta.1)
+[**Download SnapScribe 0.7-beta for Android**](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v0.7-beta/SnapScribe-0.7-beta.apk) · [Release notes and checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/tag/v0.7-beta)
 
 This beta requires Android 8.0 or later. Open the APK on your phone and allow installation from your browser if prompted. If you already have a development build signed with a different key, Android may block the update. Back up your scans before uninstalling any existing build.
 
 The beta source is in [Snap-Scribe/](Snap-Scribe/). It uses CameraX, on-device text recognition and a local Room database. The project notes below describe the earlier frontend prototype.
 
 ## Android demo
+[See the corrected note classification](docs/demo/note.png) · [View aligned receipt highlights](docs/demo/receipt.png)
 
 Captured on an Android 17 emulator using the signed beta and three sample images. Choose **Continue in Free Offline Mode** to try the app without signing in. Tap any screenshot to enlarge it.
 

@@ -272,7 +272,7 @@
     <string name="settings_privacy_body">SnapScribe memproses OCR langsung di HP Anda. Struk belanja, nomor rekening, dan sandi Wi-Fi tidak diunggah ke server mana pun dalam mode dasar.</string>
     <string name="settings_privacy_chip1">Tanpa Unggahan</string>
     <string name="settings_privacy_chip2">Terindeks Lokal</string>
-    <string name="settings_footer_version">SnapScribe v1.0.0 • Indeks Offline Sehat</string>
+    <string name="settings_footer_version">SnapScribe v%1$s • Indeks Offline Sehat</string>
 
     <!-- Profile Screen -->
     <string name="profile_title">Profil Akun</string>

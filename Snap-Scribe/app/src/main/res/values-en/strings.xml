@@ -272,7 +272,7 @@
     <string name="settings_privacy_body">SnapScribe runs OCR locally inside your phone. Your receipts, account numbers, and Wi-Fi passwords never leave your device in core offline mode.</string>
     <string name="settings_privacy_chip1">Zero Data Uploads</string>
     <string name="settings_privacy_chip2">Local Vault Indexed</string>
-    <string name="settings_footer_version">SnapScribe v1.0.0 • Offline Index Healthy</string>
+    <string name="settings_footer_version">SnapScribe v%1$s • Offline Index Healthy</string>
 
     <!-- Profile Screen -->
     <string name="profile_title">Account Profile</string>

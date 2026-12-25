@@ -257,38 +257,40 @@ fun SnapDetailScreen(
                         .aspectRatio(1.28f)
                         .clip(RoundedCornerShape(14.dp)),
                 ) {
-                    SnapImage(
-                        image = snap.image,
-                        contentDescription = snap.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize(),
-                    )
+                    // Measure the overlay against the fitted image, excluding letterbox space.
+                    Box(modifier = Modifier.align(Alignment.Center)) {
+                        SnapImage(
+                            image = snap.image,
+                            contentDescription = snap.title,
+                            contentScale = ContentScale.Fit,
+                        )
 
-                    if (viewMode == DetailViewMode.HIGHLIGHT) {
-                        val fillColor = extended.ocrHighlightFill
-                        val strokeColor = extended.ocrHighlightBorder
-                        Canvas(modifier = Modifier.matchParentSize()) {
-                            val radius = 8.dp.toPx()
-                            val strokeWidth = 2.dp.toPx()
-                            snap.blocks.forEach { block ->
-                                val left = block.box.left * size.width
-                                val top = block.box.top * size.height
-                                val rectWidth = (block.box.right - block.box.left) * size.width
-                                val rectHeight = (block.box.bottom - block.box.top) * size.height
-                                if (rectWidth > 0f && rectHeight > 0f) {
-                                    drawRoundRect(
-                                        color = fillColor,
-                                        topLeft = Offset(left, top),
-                                        size = Size(rectWidth, rectHeight),
-                                        cornerRadius = CornerRadius(radius, radius),
-                                    )
-                                    drawRoundRect(
-                                        color = strokeColor,
-                                        topLeft = Offset(left, top),
-                                        size = Size(rectWidth, rectHeight),
-                                        cornerRadius = CornerRadius(radius, radius),
-                                        style = Stroke(width = strokeWidth),
-                                    )
+                        if (viewMode == DetailViewMode.HIGHLIGHT) {
+                            val fillColor = extended.ocrHighlightFill
+                            val strokeColor = extended.ocrHighlightBorder
+                            Canvas(modifier = Modifier.matchParentSize()) {
+                                val radius = 8.dp.toPx()
+                                val strokeWidth = 2.dp.toPx()
+                                snap.blocks.forEach { block ->
+                                    val left = block.box.left * size.width
+                                    val top = block.box.top * size.height
+                                    val rectWidth = (block.box.right - block.box.left) * size.width
+                                    val rectHeight = (block.box.bottom - block.box.top) * size.height
+                                    if (rectWidth > 0f && rectHeight > 0f) {
+                                        drawRoundRect(
+                                            color = fillColor,
+                                            topLeft = Offset(left, top),
+                                            size = Size(rectWidth, rectHeight),
+                                            cornerRadius = CornerRadius(radius, radius),
+                                        )
+                                        drawRoundRect(
+                                            color = strokeColor,
+                                            topLeft = Offset(left, top),
+                                            size = Size(rectWidth, rectHeight),
+                                            cornerRadius = CornerRadius(radius, radius),
+                                            style = Stroke(width = strokeWidth),
+                                        )
+                                    }
                                 }
                             }
                         }

@@ -1,8 +1,6 @@
 package com.genius.snapscribe.data.ocr
 
 import android.content.Context
-import android.graphics.BitmapFactory
-import android.media.ExifInterface
 import android.net.Uri
 import com.genius.snapscribe.domain.model.NormalizedRect
 import com.genius.snapscribe.domain.model.OcrBlock
@@ -29,8 +27,11 @@ class OcrProcessor(
     }
 
     suspend fun processUri(uri: Uri): OcrResult = withContext(Dispatchers.IO) {
-        val (imgWidth, imgHeight) = readOrientedDimensions(uri)
         val inputImage = InputImage.fromFilePath(context, uri)
+        // Normalize in the coordinate space ML Kit actually processed.
+        val rotated = inputImage.rotationDegrees % 180 != 0
+        val imgWidth = (if (rotated) inputImage.height else inputImage.width).toFloat()
+        val imgHeight = (if (rotated) inputImage.width else inputImage.height).toFloat()
         val visionText = recognizer.awaitProcess(inputImage)
 
         val lines = visionText.textBlocks
@@ -71,33 +72,5 @@ class OcrProcessor(
             .addOnFailureListener { e ->
                 if (cont.isActive) cont.resumeWithException(e)
             }
-    }
-
-    private fun readOrientedDimensions(uri: Uri): Pair<Float, Float> {
-        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use { stream ->
-            BitmapFactory.decodeStream(stream, null, options)
-        }
-        val rawWidth = options.outWidth.toFloat()
-        val rawHeight = options.outHeight.toFloat()
-        if (rawWidth <= 0f || rawHeight <= 0f) return 0f to 0f
-
-        val orientation = runCatching {
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                ExifInterface(stream).getAttributeInt(
-                    ExifInterface.TAG_ORIENTATION,
-                    ExifInterface.ORIENTATION_NORMAL,
-                )
-            }
-        }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
-
-        return when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90,
-            ExifInterface.ORIENTATION_ROTATE_270,
-            ExifInterface.ORIENTATION_TRANSPOSE,
-            ExifInterface.ORIENTATION_TRANSVERSE -> rawHeight to rawWidth
-
-            else -> rawWidth to rawHeight
-        }
     }
 }

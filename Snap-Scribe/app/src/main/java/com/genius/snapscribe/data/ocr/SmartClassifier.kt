@@ -163,7 +163,7 @@ class SmartClassifier {
         if (entities.any { it.type == EntityType.ADDRESS }) addressScore += 4
         if (entities.any { it.type == EntityType.DATE }) notesScore += 2
 
-        RECEIPT_KEYWORDS.forEach { if (lowerText.contains(it)) receiptScore += 2 }
+        RECEIPT_KEYWORDS.forEach { if (it.containsMatchIn(lowerText)) receiptScore += 2 }
         CODES_KEYWORDS.forEach { if (lowerText.contains(it)) codesScore += 2 }
         ADDRESS_KEYWORDS.forEach { if (lowerText.contains(it)) addressScore += 2 }
         NOTES_KEYWORDS.forEach { if (lowerText.contains(it)) notesScore += 2 }
@@ -201,7 +201,7 @@ class SmartClassifier {
 
     private fun inferMerchantOrTag(lines: List<String>, category: SnapCategory): String {
         val joined = lines.joinToString(" ").lowercase()
-        val knownMerchant = KNOWN_MERCHANTS.firstOrNull { (key, _) -> joined.contains(key) }?.second
+        val knownMerchant = KNOWN_MERCHANTS.firstOrNull { (key, _) -> key.containsMatchIn(joined) }?.second
         if (knownMerchant != null) return knownMerchant
 
         val firstClean = lines.firstOrNull { it.length in 3..26 }
@@ -256,11 +256,13 @@ class SmartClassifier {
         val SCHEDULE_REGEX = Regex("""\b(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b""", RegexOption.IGNORE_CASE)
         val PHONE_REGEX = Regex("""(?:\+62|08)\d[\d\s-]{7,13}""")
 
+        private fun wholeWord(key: String) = Regex("""\b${Regex.escape(key)}\b""")
+
         val RECEIPT_KEYWORDS = listOf(
             "transfer", "m-transfer", "berhasil", "total", "subtotal", "kasir", "struk",
             "invoice", "qris", "debit", "kredit", "bca", "mandiri", "bri", "bni",
             "superindo", "indomaret", "alfamart", "token", "pln", "tagihan", "lunas",
-        )
+        ).map(::wholeWord)
         val CODES_KEYWORDS = listOf(
             "wi-fi", "wifi", "ssid", "password", "sandi", "resi", "jne", "spx",
             "shopeexpress", "j&t", "sicepat", "anteraja", "otp", "http://", "https://",
@@ -289,6 +291,6 @@ class SmartClassifier {
             "wi-fi" to "Wi-Fi",
             "wifi" to "Wi-Fi",
             "ssid" to "Wi-Fi",
-        )
+        ).map { (key, label) -> wholeWord(key) to label }
     }
 }
