@@ -1,16 +1,10 @@
 # SnapScribe
 
-[![Version](https://img.shields.io/badge/version-v0.2.0--alpha-orange.svg)](https://github.com/nocturnnnnn/Snap-Scribe/releases)
-[![Status](https://img.shields.io/badge/status-Front--End%20Complete%20%7C%20Backend%20Planned-yellow.svg)](#-roadmap--current-progress)
-[![Platform](https://img.shields.io/badge/platform-Android%208.0%2B%20(API%2026)-brightgreen.svg)](https://developer.android.com)
-[![Kotlin](https://img.shields.io/badge/kotlin-2.3.20-blue.svg)](https://kotlinlang.org)
-[![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose%20%2F%20Material%203-blueviolet.svg)](https://developer.android.com/jetpack/compose)
-[![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)](#-license)
+[**Download SnapScribe 1.0.0-beta.1 for Android**](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v1.0.0-beta.1/SnapScribe-1.0.0-beta.1.apk) · [Release notes and checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/tag/v1.0.0-beta.1)
 
-> [!NOTE]
-> **Current Stage (`v0.2.0-alpha` — Front-End Complete)**: The complete **UI, navigation shell, dual-theme design system, accessibility controls, Indonesian/English localization, DataStore persistence, and unit/UI tests** are implemented and verified. Sample slips and account/subscription states currently run on in-memory fake repositories (`FakeSnapRepository`, `FakeSessionRepository`), ready for on-device ML Kit OCR, Room + FTS4, WorkManager, and CameraX integration next.
+This beta requires Android 8.0 or later. Open the APK on your phone and allow installation from your browser if prompted. If you already have a development build signed with a different key, Android may block the update. Back up your scans before uninstalling any existing build.
 
----
+The beta source is in [Snap-Scribe/](Snap-Scribe/). It uses CameraX, on-device text recognition and a local Room database. The project notes below describe the earlier frontend prototype.
 
 ## 📱 Overview & Core Features
 
@@ -174,12 +168,12 @@ com.genius.snapscribe/
 ```bash
 # Clone the repository
 git clone https://github.com/nocturnnnnn/Snap-Scribe.git
-cd Snap-Scribe
+cd Snap-Scribe/Snap-Scribe
 
 # Build the debug APK
 ./gradlew assembleDebug
 
-# Run local JVM unit tests (10 tests across 5 suites)
+# Run local JVM unit tests
 ./gradlew testDebugUnitTest
 
 # Run Android Lint checks

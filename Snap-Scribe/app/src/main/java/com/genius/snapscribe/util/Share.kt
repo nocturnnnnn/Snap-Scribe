@@ -99,7 +99,7 @@ fun executeQuickAction(
                 text = action.payload,
                 isSensitive = action.type.isSensitive,
             )
-            onShowMessage(resources.getString(R.string.snackbar_copied, action.payload))
+            onShowMessage(resources.getString(R.string.snackbar_copied))
         }
         QuickActionType.OPEN_MAPS -> {
             if (!openMaps(context, action.payload)) onShowMessage(intentUnavailableMsg)

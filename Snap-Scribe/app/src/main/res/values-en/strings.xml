@@ -45,7 +45,7 @@
     <string name="action_call_phone">Call Number</string>
     <string name="action_copy_text">Copy Text</string>
     <string name="action_copied">Copied ✓</string>
-    <string name="snackbar_copied">Copied to clipboard: %1$s</string>
+    <string name="snackbar_copied">Copied to clipboard</string>
     <string name="snackbar_intent_unavailable">No supported app found on this device</string>
     <string name="snackbar_voice_unavailable">Voice recognition is unavailable on this device</string>
 
@@ -147,7 +147,7 @@
     <string name="detail_mode_original">Original</string>
     <string name="detail_mode_highlight">Highlight Text</string>
     <string name="detail_smart_detection">SMART DETECTION</string>
-    <string name="detail_verified_badge" formatted="false">100% Extracted</string>
+    <string name="detail_verified_badge" formatted="false">Check OCR text</string>
     <string name="detail_all_extracted">All Extracted Text</string>
     <string name="detail_copy_all">Copy All</string>
     <string name="detail_share_text">Share Text</string>
@@ -202,7 +202,7 @@
     <string name="camera_flash_on">On</string>
     <string name="camera_flash_off">Off</string>
     <string name="camera_grid">Grid</string>
-    <string name="camera_detect_hint">Receipt detected • Hold steady</string>
+    <string name="camera_detect_hint">Frame document • Hold steady</string>
     <string name="camera_mode_doc">Document / Receipt</string>
     <string name="camera_mode_handwritten">Handwritten Note</string>
     <string name="camera_mode_wifi">Wi-Fi &amp; Code</string>

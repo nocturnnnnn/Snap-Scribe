@@ -100,6 +100,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
 import java.io.File
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -152,6 +153,26 @@ fun CameraCaptureRoute(
             image = ImageSource.Uri(imageUri.toString()),
             source = SnapSource.SCANNED,
         )
+        // Picker and MediaStore URIs may point to the same bytes. OCR alone
+        // cannot identify a duplicate, since different images may share text.
+        if (deleteOnEmptyOrError != null) {
+            val candidates = snapRepository.observeSnaps().first()
+            val existing = withContext(Dispatchers.IO) {
+                candidates.firstOrNull { saved ->
+                    val image = saved.image as? ImageSource.Uri ?: return@firstOrNull false
+                    saved.fullText == snap.fullText && runCatching {
+                        context.contentResolver.openInputStream(Uri.parse(image.uriString))?.use { original ->
+                            deleteOnEmptyOrError.inputStream().use { copy -> sameImage(original, copy) }
+                        } == true
+                    }.getOrDefault(false)
+                }
+            }
+            if (existing != null) {
+                deleteOnEmptyOrError.delete()
+                onSnapCaptured(existing.id)
+                return
+            }
+        }
         snapRepository.addSnap(snap)
         onSnapCaptured(snap.id)
     }

@@ -24,10 +24,10 @@
 
     <!-- Kategori (4 Kategori Spesifikasi) -->
     <string name="category_all">Semua</string>
-    <string name="category_receipts">Receipts</string>
-    <string name="category_codes_links">Codes &amp; Links</string>
-    <string name="category_addresses">Addresses</string>
-    <string name="category_notes">Notes</string>
+    <string name="category_receipts">Struk</string>
+    <string name="category_codes_links">Kode &amp; Tautan</string>
+    <string name="category_addresses">Alamat</string>
+    <string name="category_notes">Catatan</string>
 
     <!-- Deskripsi Smart Folders -->
     <string name="folder_desc_receipts">Struk belanja, bukti transfer &amp; tagihan</string>
@@ -45,7 +45,7 @@
     <string name="action_call_phone">Telepon</string>
     <string name="action_copy_text">Salin Teks</string>
     <string name="action_copied">Tersalin ✓</string>
-    <string name="snackbar_copied">Disalin ke papan klip: %1$s</string>
+    <string name="snackbar_copied">Disalin ke papan klip</string>
     <string name="snackbar_intent_unavailable">Tidak ada aplikasi pendukung di perangkat ini</string>
     <string name="snackbar_voice_unavailable">Pengenalan suara tidak tersedia di perangkat ini</string>
 
@@ -147,7 +147,7 @@
     <string name="detail_mode_original">Original</string>
     <string name="detail_mode_highlight">Sorot Teks</string>
     <string name="detail_smart_detection">DETEKSI PINTAR</string>
-    <string name="detail_verified_badge" formatted="false">100% Terekstrak</string>
+    <string name="detail_verified_badge" formatted="false">Periksa hasil OCR</string>
     <string name="detail_all_extracted">Semua Teks Terekstrak</string>
     <string name="detail_copy_all">Salin Semua</string>
     <string name="detail_share_text">Bagikan Teks</string>
@@ -202,7 +202,7 @@
     <string name="camera_flash_on">Nyala</string>
     <string name="camera_flash_off">Mati</string>
     <string name="camera_grid">Grid</string>
-    <string name="camera_detect_hint">Struk terdeteksi • Tahan stabil</string>
+    <string name="camera_detect_hint">Posisikan dokumen • Tahan stabil</string>
     <string name="camera_mode_doc">Dokumen / Struk</string>
     <string name="camera_mode_handwritten">Tulisan Tangan</string>
     <string name="camera_mode_wifi">Wi-Fi &amp; Kode</string>

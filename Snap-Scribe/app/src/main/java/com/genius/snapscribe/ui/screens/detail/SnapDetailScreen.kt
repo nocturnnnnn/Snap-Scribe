@@ -126,7 +126,7 @@ fun SnapDetailRoute(
         onCopyAllText = {
             val allText = snap.fullText.joinToString("\n")
             copyToClipboard(context, snap.title, allText)
-            onShowMessage(resources.getString(R.string.snackbar_copied, snap.title))
+            onShowMessage(resources.getString(R.string.snackbar_copied))
         },
         onQuickAction = { action ->
             executeQuickAction(
