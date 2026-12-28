@@ -410,7 +410,7 @@ private fun FolderDetailItemCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Verified,
+                        imageVector = snap.category.icon,
                         contentDescription = null,
                         tint = extended.onSuccess,
                         modifier = Modifier.size(16.dp),

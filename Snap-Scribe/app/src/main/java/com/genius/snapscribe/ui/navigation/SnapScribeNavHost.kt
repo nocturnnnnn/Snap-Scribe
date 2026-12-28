@@ -56,7 +56,7 @@ fun SnapScribeNavHost(
     ) {
         composable<WelcomeRoute> {
             WelcomeScreen(
-                onStartClick = { navController.navigate(AuthRoute) },
+                onStartClick = { navController.navigate(IndexSetupRoute) },
                 onSkipClick = {
                     scope.launch {
                         container.sessionRepository.continueOffline()
@@ -67,37 +67,24 @@ fun SnapScribeNavHost(
         }
 
         composable<AuthRoute> {
-            val authViewModel: AuthViewModel = viewModel(
-                factory = viewModelFactory { AuthViewModel(container.sessionRepository) },
-            )
-            AuthRoute(
-                viewModel = authViewModel,
-                onAuthenticated = {
-                    if (onboardingDone) {
-                        navController.popBackStack()
-                    } else {
-                        navController.navigate(IndexSetupRoute)
+            val name = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+            androidx.compose.material3.AlertDialog(onDismissRequest = { navController.popBackStack() },
+                title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.genius.snapscribe.R.string.profile_title)) },
+                text = {
+                    androidx.compose.foundation.layout.Column {
+                        androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.genius.snapscribe.R.string.profile_guest_desc))
+                        androidx.compose.material3.OutlinedTextField(name.value, { name.value = it },
+                            singleLine = true, label = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.genius.snapscribe.R.string.register_name_label)) })
                     }
                 },
-                onNavigateToRegister = { navController.navigate(RegisterRoute) },
-            )
-        }
-
-        composable<RegisterRoute> {
-            val authViewModel: AuthViewModel = viewModel(
-                factory = viewModelFactory { AuthViewModel(container.sessionRepository) },
-            )
-            RegisterRoute(
-                viewModel = authViewModel,
-                onBack = { navController.popBackStack() },
-                onRegistered = {
-                    if (onboardingDone) {
-                        navController.popBackStack(AuthRoute, inclusive = true)
-                    } else {
-                        navController.navigate(IndexSetupRoute)
-                    }
-                },
-            )
+                confirmButton = {
+                    androidx.compose.material3.TextButton(enabled = name.value.isNotBlank(), onClick = {
+                        scope.launch {
+                            container.sessionRepository.register(name.value.trim(), "", "")
+                            navController.popBackStack()
+                        }
+                    }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) }
+                })
         }
 
         composable<IndexSetupRoute> {
@@ -251,9 +238,6 @@ fun SnapScribeNavHost(
 
         composable<CameraCaptureRoute> {
             CameraCaptureRoute(
-                snapRepository = container.snapRepository,
-                ocrProcessor = container.ocrProcessor,
-                smartClassifier = container.smartClassifier,
                 onBack = { navController.popBackStack() },
                 onSnapCaptured = { newSnapId ->
                     navController.navigate(SnapDetailRoute(snapId = newSnapId)) {

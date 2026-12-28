@@ -59,7 +59,7 @@
     <string name="welcome_feat3_title">Private &amp; offline ready</string>
     <string name="welcome_feat3_desc">Works without an account. Every photo and text scan stays safely on your phone.</string>
     <string name="welcome_cta_start">Get Started</string>
-    <string name="welcome_skip">Skip for now • 10 seconds to setup</string>
+    <string name="welcome_skip">Continue without a profile</string>
 
     <!-- Auth & Register -->
     <string name="auth_badge">Your Digital Notebook</string>
@@ -179,7 +179,7 @@
     <string name="folders_nov_total">This Month:</string>
     <string name="folders_latest_label">Latest:</string>
 
-    <string name="folder_detail_total_label">TOTAL IN THIS FOLDER</string>
+    <string name="folder_detail_total_label">CONFIRMED TOTAL</string>
     <string name="folder_detail_count_label">TOTAL INDEXED SLIPS</string>
     <string name="folder_detail_search_hint">Search amount, store, or keyword…</string>
     <string name="folder_detail_export">Export PDF or CSV</string>
@@ -262,25 +262,25 @@
     <string name="settings_footer_version">SnapScribe v%1$s</string>
 
     <!-- Profile Screen -->
-    <string name="profile_title">Account Profile</string>
+    <string name="profile_title">Local profile</string>
     <string name="profile_guest_badge">FREE OFFLINE MODE</string>
-    <string name="profile_guest_title">You\'re in Free Offline Mode</string>
-    <string name="profile_guest_desc" formatted="false">All features work offline without an account.</string>
-    <string name="profile_guest_cta">Sign In / Create Free Account</string>
+    <string name="profile_guest_title">On-device archive</string>
+    <string name="profile_guest_desc" formatted="false">Display name only. Everyone on this device shares one archive.</string>
+    <string name="profile_guest_cta">Add a local name</string>
     <string name="profile_stat_snaps">Saved Slips</string>
     <string name="profile_stat_folders">Active Folders</string>
-    <string name="profile_stat_month">This Month</string>
+    <string name="profile_stat_month">Confirmed</string>
     <string name="profile_security_section">Personal Info &amp; Security</string>
     <string name="profile_email_label">Email</string>
     <string name="profile_phone_label">Phone Number</string>
     <string name="profile_storage_section">Local Storage</string>
     <string name="profile_storage_desc">%1$d MB local index cache stored safely on device</string>
-    <string name="profile_sign_out">Sign Out</string>
-    <string name="profile_sign_out_title">Sign Out of Account?</string>
+    <string name="profile_sign_out">Remove local name</string>
+    <string name="profile_sign_out_title">Remove local profile?</string>
     <string name="profile_sign_out_msg">You will return to the welcome screen. Your gallery photos remain untouched.</string>
-    <string name="profile_delete_local">Delete Local Data</string>
-    <string name="profile_delete_local_title">Delete All Local Data?</string>
-    <string name="profile_delete_local_msg">All local OCR index data inside SnapScribe will be cleared (original gallery photos stay safe).</string>
+    <string name="profile_delete_local">Clear index and collections</string>
+    <string name="profile_delete_local_title">Clear index and collections?</string>
+    <string name="profile_delete_local_msg">Original photos and image copies will remain. Photos can be indexed again.</string>
     <string name="profile_local_deleted">Local index data cleared</string>
 
     <string name="collection_name">Collection name</string>
@@ -291,4 +291,51 @@
     <string name="export_failed">Could not save report</string>
     <string name="selected_only">Only selected photos can be indexed.</string>
     <string name="media_denied">No photo access. You can still import individual images.</string>
+    <string name="enable_lock">Enable device lock</string>
+    <string name="disable_lock">Disable app lock</string>
+    <string name="unlock">Unlock SnapScribe</string>
+    <string name="no_lock">Set up a device PIN or password first.</string>
+    <string name="archive_info">Encrypted backups include scan records, tags and favorites only. Images, collections and settings are excluded. Choose local storage.</string>
+    <string name="backup">Back up scan records</string>
+    <string name="restore">Merge backup</string>
+    <string name="archive_warning">Use at least 12 characters. Lost passwords cannot be recovered. Existing IDs will be skipped.</string>
+    <string name="repeat_password">Repeat password</string>
+    <string name="archive_done">Finished. Existing entries were kept.</string>
+    <string name="archive_failed">Failed. Check the password, file and size (16 MiB maximum).</string>
+    <string name="reveal">Reveal private scan</string>
+    <string name="review">Review and edit</string>
+    <string name="confirm_scan">Confirm scan</string>
+    <string name="review_hint">Check totals and codes, especially 0/O and 1/l/I. Editing text clears old highlights.</string>
+    <string name="merchant">Merchant or label</string>
+    <string name="amount">IDR amount (digits only)</string>
+    <string name="tags">Tags</string>
+    <string name="favorite">Favorite</string>
+    <string name="reviewed">Confirmed</string>
+    <string name="no_image">Image unavailable. Relink the original or check photo permissions.</string>
+    <string name="relink">Relink image</string>
+    <string name="filter_scan">Filter and organize</string>
+    <string name="since">From (YYYY-MM-DD)</string>
+    <string name="until_date">Through (YYYY-MM-DD)</string>
+    <string name="min_value">Minimum IDR</string>
+    <string name="max_value">Maximum IDR</string>
+    <string name="bulk_star">Favorite all results</string>
+    <string name="bulk_unstar">Unfavorite results</string>
+    <string name="month_totals">This month • confirmed receipts</string>
+    <string name="protected_export">Detected private scans are excluded. Review before sharing.</string>
+    <string name="adjust_image">Crop and straighten</string>
+    <string name="adjust_hint">Tap four corners clockwise from the top left, or use the full image.</string>
+    <string name="contrast">High contrast</string>
+    <string name="rotate_image">Rotate 90°</string>
+    <string name="reset_image">Reset</string>
+    <string name="scan_now">Scan</string>
+    <string name="batch_progress">Processing %1$d of %2$d</string>
+    <string name="batch_prompt">Import %1$d images into your local archive?</string>
+    <string name="batch_done">Saved %1$d • Duplicates %2$d • Failed %3$d</string>
+    <string name="retry_scan">Retry</string>
+    <string name="title_scan">Title</string>
+    <string name="format_date">Invalid date</string>
+    <string name="images_pdf">PDF with images</string>
+    <string name="source_filter">Source</string>
+    <string name="from_scan">Manual scans</string>
+    <string name="pick_scan">Import images</string>
 </resources>

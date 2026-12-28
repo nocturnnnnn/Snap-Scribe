@@ -24,6 +24,8 @@ interface SnapRepository {
     fun observeSnap(id: String): Flow<Snap?>
     fun observeCategoryStats(): Flow<Map<SnapCategory, CategoryStat>>
     suspend fun updateCategory(id: String, category: SnapCategory)
+    suspend fun correct(snap: Snap) = addSnap(snap)
+    suspend fun favorite(ids: List<String>, value: Boolean) {}
     suspend fun delete(id: String)
     suspend fun addSnap(snap: Snap)
     suspend fun clearAllLocalData()

@@ -13,8 +13,8 @@ android {
         applicationId = "com.genius.snapscribe"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.8-beta"
+        versionCode = 5
+        versionName = "0.9-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

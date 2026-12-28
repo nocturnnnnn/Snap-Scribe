@@ -225,6 +225,7 @@ fun SettingsScreen(
                     )
                 }
             }
+            item { LocalVault() }
 
             // 1. Reading Comfort & Live Preview
             item {

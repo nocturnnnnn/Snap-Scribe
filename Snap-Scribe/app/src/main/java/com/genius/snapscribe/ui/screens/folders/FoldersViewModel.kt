@@ -124,7 +124,7 @@ class FolderDetailViewModel(
             loading = false,
             category = category,
             totalInCategory = categorySnaps.size,
-            totalAmountRupiah = categorySnaps.sumOf { it.amountRupiah ?: 0L },
+            totalAmountRupiah = categorySnaps.filter { it.verified }.sumOf { it.amountRupiah ?: 0L },
             latestHighlight = categorySnaps.firstOrNull()?.title.orEmpty(),
             availableTags = tags,
             selectedTag = selectedTag,

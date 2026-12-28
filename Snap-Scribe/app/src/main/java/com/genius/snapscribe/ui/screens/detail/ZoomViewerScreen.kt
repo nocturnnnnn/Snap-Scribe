@@ -56,6 +56,7 @@ fun ZoomViewerRoute(
         if (uiState.isLoaded) onBack()
         return
     }
+    if (!RevealGate(snap, onBack)) return
     ZoomViewerScreen(snap = snap, onBack = onBack)
 }
 

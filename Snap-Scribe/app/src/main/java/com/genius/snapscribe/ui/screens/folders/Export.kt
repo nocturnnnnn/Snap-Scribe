@@ -3,6 +3,7 @@ package com.genius.snapscribe.ui.screens.folders
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
+import com.genius.snapscribe.domain.model.isPrivate
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.compose.material3.*
@@ -30,7 +31,7 @@ internal fun writeCsv(out: OutputStream, scans: List<Snap>) {
     writer.flush()
 }
 
-private fun writePdf(out: OutputStream, scans: List<Snap>) {
+private fun writePdf(out: OutputStream, scans: List<Snap>, images: android.content.Context?) {
     val doc = PdfDocument()
     try {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 11f }
@@ -39,6 +40,23 @@ private fun writePdf(out: OutputStream, scans: List<Snap>) {
         var current = page()
         var y = 40f
         for (scan in scans) {
+            if (images != null) {
+                val path = (scan.image as? com.genius.snapscribe.domain.model.ImageSource.Uri)?.uriString
+                val bitmap = path?.let { runCatching {
+                    com.genius.snapscribe.ui.screens.camera.decodePhoto(images, Uri.parse(it), 1200)
+                }.getOrNull() }
+                if (bitmap != null) {
+                    if (y > 40f) {
+                        doc.finishPage(current)
+                        current = page()
+                        y = 40f
+                    }
+                    val scale = minOf(515f / bitmap.width, 520f / bitmap.height)
+                    val height = scale * bitmap.height
+                    current.canvas.drawBitmap(bitmap, null, android.graphics.RectF(40f,y,40f + bitmap.width * scale,y + height), paint)
+                    y += height + 18
+                }
+            }
             val lines = listOf(scan.title, scan.capturedAt.toString() +
                 (scan.amountRupiah?.let { "    IDR $it" } ?: "")) + scan.fullText
             for ((index, line) in lines.withIndex()) {
@@ -72,7 +90,8 @@ internal fun rememberExport(scans: List<Snap>, category: String, message: (Strin
     val scope = rememberCoroutineScope()
     var show by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<List<Snap>>(emptyList()) }
-    fun save(uri: Uri?, pdf: Boolean) {
+    val eligible = scans.filterNot { it.isPrivate() }
+    fun save(uri: Uri?, pdf: Boolean, images: Boolean = false) {
         val report = pending
         pending = emptyList()
         if (uri == null) return
@@ -81,22 +100,33 @@ internal fun rememberExport(scans: List<Snap>, category: String, message: (Strin
                 runCatching {
                     check(report.isNotEmpty())
                     checkNotNull(context.contentResolver.openOutputStream(uri)).use {
-                        if (pdf) writePdf(it, report) else writeCsv(it, report)
+                        if (pdf) writePdf(it, report, if (images) context else null) else writeCsv(it, report)
                     }
                 }.isSuccess
             }
             message(resources.getString(if (ok) R.string.export_saved else R.string.export_failed))
         }
     }
+    val illustrated = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { save(it, true, true) }
     val pdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { save(it, true) }
     val csv = rememberLauncherForActivityResult(CreateDocument("text/csv")) { save(it, false) }
     if (show) AlertDialog(
         onDismissRequest = { show = false },
-        title = { Text("$category · ${scans.size}") },
-        text = { Text(stringResource(R.string.export_hint)) },
+        title = { Text("$category · ${eligible.size}/${scans.size}") },
+        text = {
+            androidx.compose.foundation.layout.Column {
+                Text(stringResource(R.string.protected_export))
+                Text(stringResource(R.string.export_hint))
+                TextButton(enabled = eligible.isNotEmpty(), onClick = {
+                    show = false
+                    pending = eligible
+                    illustrated.launch("SnapScribe-$category.pdf")
+                }) { Text(stringResource(R.string.images_pdf)) }
+            }
+        },
         confirmButton = {
-            TextButton(onClick = { show = false; pending = scans; pdf.launch("SnapScribe-$category.pdf") }) { Text("PDF") }
-            TextButton(onClick = { show = false; pending = scans; csv.launch("SnapScribe-$category.csv") }) { Text("CSV") }
+            TextButton(enabled = eligible.isNotEmpty(), onClick = { show = false; pending = eligible; pdf.launch("SnapScribe-$category.pdf") }) { Text("PDF") }
+            TextButton(enabled = eligible.isNotEmpty(), onClick = { show = false; pending = eligible; csv.launch("SnapScribe-$category.csv") }) { Text("CSV") }
         },
         dismissButton = { TextButton(onClick = { show = false }) { Text(stringResource(R.string.action_cancel)) } },
     )

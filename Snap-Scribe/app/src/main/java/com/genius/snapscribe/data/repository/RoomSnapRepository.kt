@@ -6,6 +6,8 @@ import com.genius.snapscribe.data.local.db.toEntity
 import com.genius.snapscribe.domain.model.Snap
 import com.genius.snapscribe.domain.model.SnapCategory
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import com.genius.snapscribe.domain.model.preview
 import kotlinx.coroutines.flow.map
 
 class RoomSnapRepository(
@@ -18,46 +20,47 @@ class RoomSnapRepository(
         } else {
             snapDao.observeByCategory(category.name)
         }
-        return source.map { entities -> entities.map { it.toDomain() } }
+        return source.map { entities -> entities.map { it.toDomain().preview() } }
     }
 
     override fun search(query: String, category: SnapCategory?): Flow<List<SearchHit>> {
         val trimmed = query.trim()
-        val ftsQuery = if (trimmed.any(Char::isDigit)) null else buildFtsQuery(trimmed)
-
-        if (trimmed.isEmpty() || ftsQuery == null) {
-            return observeSnaps(category).map { snaps ->
-                snaps.mapNotNull { snap ->
-                    if (trimmed.isEmpty()) {
-                        SearchHit(
-                            snap = snap,
-                            matchedSnippet = snap.fullText.joinToString(" • ").ifBlank { snap.summary },
-                            matchRanges = emptyList(),
-                        )
-                    } else {
-                        toSearchHitIfMatches(snap, trimmed)
+        if (trimmed.isBlank()) return observeSnaps(category).map { rows ->
+            rows.map { SearchHit(it, it.fullText.joinToString(" • "), emptyList()) }
+        }
+        val tokens = Regex("""[\p{L}\p{N}]+""").findAll(trimmed).take(24).map { it.value }.toList()
+        if (tokens.isEmpty()) return kotlinx.coroutines.flow.flowOf(emptyList())
+        val queryText = tokens.joinToString(" ") { if (it.any(Char::isDigit)) "\"$it\"" else "\"$it*\"" }
+        val amount = parseAmount(trimmed)
+        val exact = if (amount == null) kotlinx.coroutines.flow.flowOf(emptyList()) else snapDao.byAmount(amount)
+        return combine(exact, snapDao.searchFts(queryText)) { amounts, matches ->
+            (amounts + matches).distinctBy { it.id }.filter { category == null || it.category == category.name }
+                .sortedByDescending { row ->
+                    when {
+                        amount != null && row.amountRupiah == amount -> 3
+                        row.title.equals(trimmed, true) -> 2
+                        row.merchantOrTag.equals(trimmed, true) -> 1
+                        else -> 0
                     }
+                }.map { row ->
+                    val snap = row.toDomain().preview()
+                    val direct = amount != null && amount == snap.amountRupiah
+                    val source = (snap.fullText + snap.tags).joinToString(" • ").trimEnd(' ', '•')
+                    val first = tokens.map { source.indexOf(it, ignoreCase = true) }.filter { it >= 0 }.minOrNull() ?: 0
+                    val snippet = if (direct) trimmed + " • " + snap.title
+                        else source.drop((first - 26).coerceAtLeast(0)).take(300)
+                    SearchHit(snap, snippet, if (direct) listOf(trimmed.indices) else findMatchRanges(snippet, tokens.joinToString(" ")))
                 }
-            }
         }
+    }
 
-        val ftsFlow = if (category == null) {
-            snapDao.searchFts(ftsQuery)
-        } else {
-            snapDao.searchFtsByCategory(ftsQuery, category.name)
-        }
+    override suspend fun correct(snap: Snap) {
+        require(!snap.hidden)
+        snapDao.correct(snap.toEntity())
+    }
 
-        return ftsFlow.map { entities ->
-            entities.map { entity ->
-                val snap = entity.toDomain()
-                val snippet = snap.fullText.joinToString(" • ").ifBlank { snap.summary }
-                SearchHit(
-                    snap = snap,
-                    matchedSnippet = snippet,
-                    matchRanges = findMatchRanges(snippet, trimmed),
-                )
-            }
-        }
+    override suspend fun favorite(ids: List<String>, value: Boolean) {
+        ids.chunked(500).forEach { snapDao.favorite(it, value) }
     }
 
     override fun observeSnap(id: String): Flow<Snap?> =
@@ -70,7 +73,7 @@ class RoomSnapRepository(
                 CategoryStat(
                     category = cat,
                     count = matching.size,
-                    totalAmountRupiah = matching.sumOf { it.amountRupiah ?: 0L },
+                    totalAmountRupiah = matching.filter { it.verified }.sumOf { it.amountRupiah ?: 0L },
                     latestSummary = matching.firstOrNull()?.title.orEmpty(),
                     topTags = matching
                         .map { it.merchantOrTag }
@@ -97,32 +100,13 @@ class RoomSnapRepository(
         snapDao.insert(snap.toEntity(mediaStoreId = mediaStoreId))
     }
 
+    suspend fun duplicate(hash: String) = snapDao.duplicate(hash)
+
     suspend fun existsByMediaStoreId(mediaStoreId: Long): Boolean =
         snapDao.existsByMediaStoreId(mediaStoreId)
 
     override suspend fun clearAllLocalData() {
         snapDao.deleteAll()
-    }
-
-    private fun buildFtsQuery(rawQuery: String): String? {
-        val tokens = rawQuery
-            .split(Regex("\\s+"))
-            .map { token -> token.replace(Regex("[^\\p{L}\\p{N}_]"), "") }
-            .filter { it.isNotBlank() }
-        if (tokens.isEmpty()) return null
-        return tokens.joinToString(" ") { "$it*" }
-    }
-
-    private fun toSearchHitIfMatches(snap: Snap, query: String): SearchHit? {
-        val snippet = snap.fullText.joinToString(" • ").ifBlank { snap.summary }
-        val matches = matchesAmount(snap.amountRupiah, query) || listOf(snap.title, snap.summary, snap.merchantOrTag, snippet)
-            .any { it.contains(query, ignoreCase = true) }
-        if (!matches) return null
-        return SearchHit(
-            snap = snap,
-            matchedSnippet = snippet,
-            matchRanges = findMatchRanges(snippet, query),
-        )
     }
 
     private fun findMatchRanges(text: String, query: String): List<IntRange> {
@@ -142,8 +126,10 @@ class RoomSnapRepository(
     }
 }
 
-internal fun matchesAmount(amount: Long?, query: String): Boolean {
+internal fun matchesAmount(amount: Long?, query: String) = amount != null && amount == parseAmount(query)
+
+internal fun parseAmount(query: String): Long? {
     val value = query.trim().replace(Regex("""(?i)^(?:rp\.?|idr)\s*"""), "")
-    if (!Regex("""(?:\d+|\d{1,3}(?:[.,]\d{3})+)""").matches(value)) return false
-    return amount != null && value.filter(Char::isDigit).toLongOrNull() == amount
+    if (!Regex("""(?:\d+|\d{1,3}(?:[.,]\d{3})+)""").matches(value)) return null
+    return value.filter(Char::isDigit).toLongOrNull()
 }

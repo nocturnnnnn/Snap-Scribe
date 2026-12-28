@@ -225,6 +225,23 @@ fun FoldersScreen(
             }
 
             collections.rows(this, uiState.filterQuery)
+            item {
+                val zone = java.time.ZoneId.systemDefault()
+                val month = java.time.YearMonth.now(zone)
+                val totals = uiState.scans.filter {
+                    it.verified && it.category == SnapCategory.RECEIPTS && it.amountRupiah != null &&
+                        java.time.YearMonth.from(it.capturedAt.atZone(zone)) == month
+                }.groupBy { it.merchantOrTag }.mapValues { (_, rows) -> rows.sumOf { it.amountRupiah ?: 0L } }
+                if (totals.isNotEmpty()) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text(stringResource(R.string.month_totals), style = MaterialTheme.typography.titleMedium)
+                        Text(com.genius.snapscribe.util.formatRupiah(totals.values.sum()), style = MaterialTheme.typography.headlineMedium)
+                        totals.entries.sortedByDescending { it.value }.take(5).forEach {
+                            Text(it.key + " · " + com.genius.snapscribe.util.formatRupiah(it.value))
+                        }
+                    }
+                }
+            }
 
             item {
                 InfoTipCard(

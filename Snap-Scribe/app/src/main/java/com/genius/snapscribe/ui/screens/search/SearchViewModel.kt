@@ -80,6 +80,10 @@ class SearchViewModel(
         initialValue = SearchUiState(query = initialQuery.orEmpty()),
     )
 
+    fun favorite(ids: List<String>, value: Boolean) {
+        viewModelScope.launch { snapRepository.favorite(ids, value) }
+    }
+
     fun onQueryChange(newQuery: String) {
         queryFlow.value = newQuery
     }

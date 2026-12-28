@@ -67,5 +67,9 @@ data class Snap(
     val entities: List<DetectedEntity>,
     val blocks: List<OcrBlock>,
     val amountRupiah: Long? = null,
-    val verified: Boolean = true,
+    val verified: Boolean = false,
+    val favorite: Boolean = false,
+    val tags: String = "",
+    val digest: String? = null,
+    val hidden: Boolean = false,
 )

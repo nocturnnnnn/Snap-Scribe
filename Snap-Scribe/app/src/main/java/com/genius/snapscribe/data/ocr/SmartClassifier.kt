@@ -29,7 +29,8 @@ class SmartClassifier {
         var parsedAmountRupiah: Long? = null
 
         // 1. Extract Amounts (Rp / IDR)
-        val amountMatches = AMOUNT_REGEX.findAll(fullJoined)
+        val amountText = lines.joinToString("\n") { normalizeRupiah(it) }
+        val amountMatches = AMOUNT_REGEX.findAll(amountText)
             .mapNotNull { match ->
                 val rawDigits = match.groupValues[1]
                     .replace(".", "")
@@ -39,7 +40,7 @@ class SmartClassifier {
             }
             .toList()
         if (amountMatches.isNotEmpty()) {
-            val topAmount = TOTAL_REGEX.find(fullJoined)?.groupValues?.get(1)?.filter(Char::isDigit)?.toLongOrNull()?.takeIf { it in amountMatches } ?: amountMatches.max()
+            val topAmount = TOTAL_REGEX.find(amountText)?.groupValues?.get(1)?.filter(Char::isDigit)?.toLongOrNull()?.takeIf { it in amountMatches } ?: amountMatches.max()
             parsedAmountRupiah = topAmount
             entities += DetectedEntity(
                 type = EntityType.AMOUNT,
@@ -117,7 +118,9 @@ class SmartClassifier {
             )
         }
 
-        val category = inferCategory(lower, entities)
+        val category = if (parsedAmountRupiah != null && TOTAL_REGEX.containsMatchIn(amountText)) {
+            SnapCategory.RECEIPTS
+        } else inferCategory(lower, entities)
         val orderedEntities = reorderEntitiesForCategory(category, entities)
         val merchantOrTag = inferMerchantOrTag(lines, category)
         val title = buildTitle(lines, category, parsedAmountRupiah, orderedEntities, fallbackTitle)
@@ -140,7 +143,7 @@ class SmartClassifier {
             entities = orderedEntities,
             blocks = blocks,
             amountRupiah = if (category == SnapCategory.RECEIPTS) parsedAmountRupiah else null,
-            verified = lines.isNotEmpty(),
+            verified = false,
         )
     }
 
@@ -245,16 +248,27 @@ class SmartClassifier {
         }
     }
 
+    // Only correct number-like tokens following an explicit currency marker.
+    // The original lines and every secret or tracking character remain unchanged.
+    private fun normalizeRupiah(line: String): String {
+        if (Regex("""(?i)otp|pin|sandi|pass|resi|rekening|account""").containsMatchIn(line)) return line
+        return Regex("""(?i)\b(?:rp\.?|idr)\s*([0-9oil.,]{4,})\b""").replace(line) { match ->
+            val token = match.groupValues[1]
+            if (token.count(Char::isDigit) < 2) match.value else
+                "Rp " + token.uppercase().replace('O','0').replace('I','1').replace('L','1')
+        }
+    }
+
     private companion object {
         val AMOUNT_REGEX = Regex("""(?:Rp\.?|IDR)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,})(?:[.,]\d{2})?""", RegexOption.IGNORE_CASE)
         val TOTAL_REGEX = Regex("""(?i)\btotal(?:\s+belanja)?[\s:=-]*(?:Rp\.?|IDR)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,})""")
         val PASSWORD_REGEX = Regex("""(?:Password|Pass|Sandi|Kata\s*Sandi|Key)\s*[:=]\s*([^\s,]+)""", RegexOption.IGNORE_CASE)
-        val RESI_COURIER_REGEX = Regex("""\b(?:JNE[A-Z0-9]{6,}|SPXID[A-Z0-9]{6,}|JP\d{8,}|TK[A-Z0-9]{8,})\b""")
-        val RESI_LABEL_REGEX = Regex("""(?:No\.?\s*Resi|Resi|Tracking|Nomor\s*Pelacakan)\s*[:#]?\s*([A-Z0-9-]{8,})""", RegexOption.IGNORE_CASE)
+        val RESI_COURIER_REGEX = Regex("""(?i)\b(?:JNE[A-Z0-9]{6,}|SPXID[A-Z0-9]{6,}|JP\d{8,}|TK[A-Z0-9]{8,})\b""")
+        val RESI_LABEL_REGEX = Regex("""(?i)\b(?:No\.?\s*Resi|Resi|Tracking|Nomor\s*Pelacakan)\s*[:#]?\s*([A-Z0-9-]{8,})""", RegexOption.IGNORE_CASE)
         val URL_REGEX = Regex("""https?://[^\s]+|www\.[^\s]+""", RegexOption.IGNORE_CASE)
         val OTP_REGEX = Regex("""(?:OTP|Kode\s*Verifikasi|PIN)\s*[:=]?\s*(\d{4,8})""", RegexOption.IGNORE_CASE)
         val ADDRESS_LINE_REGEX = Regex("""\b(?:Jl\.?|Jalan|Komplek|Perumahan|Kav\.?|Blok)\b""", RegexOption.IGNORE_CASE)
-        val SCHEDULE_REGEX = Regex("""\b(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b""", RegexOption.IGNORE_CASE)
+        val SCHEDULE_REGEX = Regex("""\b\d{1,2}(?:[./-]\d{1,2}[./-]|\s+(?:Jan(?:uari)?|Feb(?:ruari)?|Mar(?:et)?|Apr(?:il)?|Mei|Jun(?:i)?|Jul(?:i)?|Agu(?:stus)?|Sep(?:tember)?|Okt(?:ober)?|Nov(?:ember)?|Des(?:ember)?)\s+)\d{2,4}\b|\b(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b""", RegexOption.IGNORE_CASE)
         val PHONE_REGEX = Regex("""(?:\+62|08)\d[\d\s-]{7,13}""")
 
         private fun wholeWord(key: String) = Regex("""\b${Regex.escape(key)}\b""")

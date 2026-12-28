@@ -29,6 +29,15 @@ class SnapDetailViewModel(
             initialValue = SnapDetailUiState(),
         )
 
+    fun correct(snap: Snap) {
+        viewModelScope.launch { snapRepository.correct(snap) }
+    }
+
+    fun favorite() {
+        val current = uiState.value.snap ?: return
+        viewModelScope.launch { snapRepository.favorite(listOf(current.id), !current.favorite) }
+    }
+
     fun updateCategory(category: SnapCategory) {
         viewModelScope.launch {
             snapRepository.updateCategory(snapId, category)

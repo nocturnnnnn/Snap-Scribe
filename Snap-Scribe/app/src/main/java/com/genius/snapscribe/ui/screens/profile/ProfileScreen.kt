@@ -92,6 +92,7 @@ fun ProfileRoute(
         onSignOutConfirm = { viewModel.signOut(onSignedOut = onSignedOut) },
         onDeleteLocalConfirm = {
             viewModel.deleteLocalData {
+                localContext.getSharedPreferences("gallery_v2", 0).edit().clear().apply()
                 localContext.getSharedPreferences("collections", 0).edit().clear().apply()
                 onShowMessage(deletedMsg)
             }
@@ -234,75 +235,7 @@ fun ProfileScreen(
                 Session.Guest -> null
                 is Session.FreeAccount -> s.user
             }
-            if (signedInUser != null) {
-                SettingsCardSection(
-                    title = stringResource(R.string.profile_security_section),
-                    subtitle = signedInUser.email,
-                    icon = Icons.Outlined.Shield,
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Mail,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.profile_email_label),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    text = signedInUser.email,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-
-                    HorizontalDivider(color = extended.cardBorder)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Phone,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Column {
-                            Text(
-                                text = stringResource(R.string.profile_phone_label),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = signedInUser.phone,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-
-                }
-
-            }
+            if (signedInUser != null) Text(stringResource(R.string.profile_guest_desc))
 
             // Local Storage Section
             SettingsCardSection(

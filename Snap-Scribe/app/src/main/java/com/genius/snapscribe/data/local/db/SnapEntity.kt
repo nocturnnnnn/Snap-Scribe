@@ -17,10 +17,13 @@ import java.time.Instant
     tableName = "snaps",
     indices = [
         Index(value = ["category"]),
+        Index(value = ["amountRupiah"]),
+        Index(value = ["digest"], unique = true),
         Index(value = ["capturedAtEpochMs"]),
         Index(value = ["mediaStoreId"], unique = true),
     ],
 )
+@kotlinx.serialization.Serializable
 data class SnapEntity(
     @PrimaryKey val id: String,
     val imageUri: String,
@@ -37,6 +40,9 @@ data class SnapEntity(
     val amountRupiah: Long? = null,
     val verified: Boolean = true,
     val mediaStoreId: Long? = null,
+    @androidx.room.ColumnInfo(defaultValue = "0") val favorite: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "''") val tags: String = "",
+    val digest: String? = null,
 )
 
 @Fts4(contentEntity = SnapEntity::class)
@@ -86,6 +92,9 @@ fun SnapEntity.toDomain(): Snap {
         blocks = parsedBlocks,
         amountRupiah = amountRupiah,
         verified = verified,
+        favorite = favorite,
+        tags = tags,
+        digest = digest,
     )
 }
 
@@ -104,11 +113,14 @@ fun Snap.toEntity(mediaStoreId: Long? = null): SnapEntity {
         capturedAtEpochMs = capturedAt.toEpochMilli(),
         source = source.name,
         fullTextJson = dbJson.encodeToString(fullText),
-        fullTextSearchable = fullText.joinToString(" "),
+        fullTextSearchable = fullText.joinToString(" ") + " " + tags,
         entitiesJson = dbJson.encodeToString(entities),
         blocksJson = dbJson.encodeToString(blocks),
         amountRupiah = amountRupiah,
         verified = verified,
+        favorite = favorite,
+        tags = tags,
+        digest = digest,
         mediaStoreId = mediaStoreId,
     )
 }

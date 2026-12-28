@@ -2,6 +2,7 @@ package com.genius.snapscribe
 
 import android.graphics.Color
 import android.os.Bundle
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -10,6 +11,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
@@ -22,14 +26,101 @@ import com.genius.snapscribe.ui.theme.SnapScribeTheme
 import com.genius.snapscribe.util.hasMediaPermission
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+    private val vault by lazy { getSharedPreferences("device_gate", MODE_PRIVATE) }
+    var lockEnabled by mutableStateOf(false)
+        private set
+    private var open by mutableStateOf(false)
+    private var incoming by mutableStateOf(emptyList<android.net.Uri>())
+
+    @Suppress("DEPRECATION")
+    private fun receive(intent: android.content.Intent) {
+        if (intent.type?.startsWith("image/") != true) return
+        val items = when (intent.action) {
+            android.content.Intent.ACTION_SEND -> listOfNotNull(intent.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM))
+            android.content.Intent.ACTION_SEND_MULTIPLE -> intent.getParcelableArrayListExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM).orEmpty()
+            else -> return
+        }
+        incoming = items.filter { it.scheme == "content" && it.authority != "$packageName.fileprovider" }
+        intent.removeExtra(android.content.Intent.EXTRA_STREAM)
+    }
+
+    private var changing = false
+    private var authenticating = false
+    private var signal: android.os.CancellationSignal? = null
+
+    private val credential = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        authenticated(it.resultCode == RESULT_OK)
+    }
+
+    private fun authenticated(success: Boolean) {
+        authenticating = false
+        if (success) {
+            if (changing) {
+                lockEnabled = !lockEnabled
+                vault.edit().putBoolean("enabled", lockEnabled).apply()
+            }
+            open = true
+        }
+        changing = false
+    }
+
+    fun changeLock() = authenticate(true)
+
+    @Suppress("DEPRECATION")
+    private fun authenticate(toggle: Boolean) {
+        if (authenticating) return
+        val manager = getSystemService(android.app.KeyguardManager::class.java)
+        if (!manager.isDeviceSecure) {
+            android.widget.Toast.makeText(this, R.string.no_lock, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        changing = toggle
+        authenticating = true
+        val title = getString(R.string.unlock)
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val cancel = android.os.CancellationSignal()
+            signal = cancel
+            android.hardware.biometrics.BiometricPrompt.Builder(this)
+                .setTitle(title)
+                .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                    android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                .build().authenticate(cancel, mainExecutor, object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult) {
+                        authenticated(true)
+                    }
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                        authenticated(false)
+                    }
+                })
+        } else {
+            val intent = manager.createConfirmDeviceCredentialIntent(title, null)
+            if (intent != null) credential.launch(intent) else authenticated(false)
+        }
+    }
+
+    override fun onStop() {
+        if (lockEnabled) open = false
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        signal?.cancel()
+        super.onDestroy()
+    }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        receive(intent)
+        lockEnabled = vault.getBoolean("enabled", false)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
 
         val container = (application as SnapScribeApplication).container
+        lifecycleScope.launch { container.settingsRepository.clearRecentSearches() }
         val initialSettingsFlow = container.settingsRepository.settings.stateIn(
             scope = lifecycleScope,
             started = SharingStarted.Eagerly,
@@ -84,11 +175,33 @@ class MainActivity : AppCompatActivity() {
                 highContrast = settings.highContrast,
                 textScale = settings.textScale,
             ) {
-                SnapScribeApp(
+                // Keep activity-result launchers registered when a picker covers the app.
+                var mounted by remember { mutableStateOf(false) }
+                if (open || !lockEnabled) mounted = true
+                if (mounted) SnapScribeApp(
                     container = container,
                     initialOnboardingDone = initialOnboardingDone,
                     currentOnboardingDone = settings.onboardingDone,
                 )
+                if (lockEnabled && !open) {
+                    androidx.compose.ui.window.Dialog(
+                        onDismissRequest = {},
+                        properties = androidx.compose.ui.window.DialogProperties(
+                            dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false,
+                            securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn,
+                        ),
+                    ) {
+                        androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize()) {
+                            androidx.compose.foundation.layout.Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                androidx.compose.material3.Button(onClick = { authenticate(false) }) {
+                                    androidx.compose.material3.Text(stringResource(R.string.unlock))
+                                }
+                            }
+                        }
+                    }
+                } else if (incoming.isNotEmpty()) {
+                    com.genius.snapscribe.ui.screens.camera.ImportDialog(incoming) { incoming = emptyList() }
+                }
             }
         }
     }

@@ -59,7 +59,7 @@
     <string name="welcome_feat3_title">Privat &amp; siap offline</string>
     <string name="welcome_feat3_desc">Tanpa akun pun bisa. Semua foto dan pembacaan teks tetap aman di HP Anda.</string>
     <string name="welcome_cta_start">Mulai</string>
-    <string name="welcome_skip">Lewati untuk sekarang • Setup 10 detik</string>
+    <string name="welcome_skip">Lanjutkan tanpa profil</string>
 
     <!-- Auth & Register -->
     <string name="auth_badge">Buku Catatan Digital Anda</string>
@@ -179,7 +179,7 @@
     <string name="folders_nov_total">Total Bulan Ini:</string>
     <string name="folders_latest_label">Terbaru:</string>
 
-    <string name="folder_detail_total_label">TOTAL DALAM FOLDER</string>
+    <string name="folder_detail_total_label">TOTAL TERKONFIRMASI</string>
     <string name="folder_detail_count_label">TOTAL SLIP TERINDEKS</string>
     <string name="folder_detail_search_hint">Cari nominal, toko, atau kata kunci…</string>
     <string name="folder_detail_export">Ekspor PDF atau CSV</string>
@@ -262,25 +262,25 @@
     <string name="settings_footer_version">SnapScribe v%1$s</string>
 
     <!-- Profile Screen -->
-    <string name="profile_title">Profil Akun</string>
+    <string name="profile_title">Profil lokal</string>
     <string name="profile_guest_badge">MODE OFFLINE GRATIS</string>
-    <string name="profile_guest_title">Anda Menggunakan Mode Offline</string>
-    <string name="profile_guest_desc" formatted="false">Semua fitur tersedia secara offline tanpa akun.</string>
-    <string name="profile_guest_cta">Masuk / Buat Akun Gratis</string>
+    <string name="profile_guest_title">Arsip di perangkat ini</string>
+    <string name="profile_guest_desc" formatted="false">Hanya nama tampilan. Semua profil menggunakan arsip yang sama.</string>
+    <string name="profile_guest_cta">Tambahkan nama lokal</string>
     <string name="profile_stat_snaps">Slip Tersimpan</string>
     <string name="profile_stat_folders">Folder Aktif</string>
-    <string name="profile_stat_month">Bulan Ini</string>
+    <string name="profile_stat_month">Terkonfirmasi</string>
     <string name="profile_security_section">Informasi Pribadi &amp; Keamanan</string>
     <string name="profile_email_label">Email</string>
     <string name="profile_phone_label">Nomor HP</string>
     <string name="profile_storage_section">Penyimpanan Lokal</string>
     <string name="profile_storage_desc">%1$d MB cache indeks lokal tersimpan aman di perangkat</string>
-    <string name="profile_sign_out">Keluar Akun</string>
-    <string name="profile_sign_out_title">Keluar dari Akun?</string>
+    <string name="profile_sign_out">Hapus nama lokal</string>
+    <string name="profile_sign_out_title">Hapus profil lokal?</string>
     <string name="profile_sign_out_msg">Anda akan kembali ke halaman awal. Foto di galeri Anda tetap aman.</string>
-    <string name="profile_delete_local">Hapus Data Lokal</string>
-    <string name="profile_delete_local_title">Hapus Semua Data Lokal?</string>
-    <string name="profile_delete_local_msg">Seluruh indeks OCR lokal di aplikasi akan dihapus (foto asli di galeri tidak ikut terhapus).</string>
+    <string name="profile_delete_local">Hapus indeks dan koleksi</string>
+    <string name="profile_delete_local_title">Bersihkan indeks dan koleksi?</string>
+    <string name="profile_delete_local_msg">Foto asli dan salinan gambar tetap ada. Foto dapat diindeks lagi.</string>
     <string name="profile_local_deleted">Data indeks lokal telah dibersihkan</string>
 
     <string name="collection_name">Nama koleksi</string>
@@ -291,4 +291,51 @@
     <string name="export_failed">Gagal menyimpan laporan</string>
     <string name="selected_only">Hanya foto terpilih yang dapat diindeks.</string>
     <string name="media_denied">Tanpa akses foto. Anda tetap dapat mengimpor satu gambar.</string>
+    <string name="enable_lock">Aktifkan kunci perangkat</string>
+    <string name="disable_lock">Nonaktifkan kunci aplikasi</string>
+    <string name="unlock">Buka SnapScribe</string>
+    <string name="no_lock">Atur PIN atau sandi perangkat terlebih dahulu.</string>
+    <string name="archive_info">Cadangan terenkripsi hanya memuat data teks pindai, tag, dan favorit. Foto, koleksi, dan pengaturan tidak disertakan. Pilih penyimpanan lokal.</string>
+    <string name="backup">Cadangkan teks</string>
+    <string name="restore">Gabungkan cadangan</string>
+    <string name="archive_warning">Minimal 12 karakter. Sandi tidak bisa dipulihkan. Data dengan ID yang sama akan dilewati.</string>
+    <string name="repeat_password">Ulangi sandi</string>
+    <string name="archive_done">Selesai. Entri yang sudah ada dipertahankan.</string>
+    <string name="archive_failed">Gagal. Periksa sandi, berkas, dan ukuran (maks. 16 MiB).</string>
+    <string name="reveal">Tampilkan data pribadi</string>
+    <string name="review">Periksa dan edit</string>
+    <string name="confirm_scan">Konfirmasi hasil</string>
+    <string name="review_hint">Periksa total dan kode, terutama 0/O dan 1/l/I. Teks yang diedit akan menggantikan sorotan lama.</string>
+    <string name="merchant">Toko atau label</string>
+    <string name="amount">Jumlah Rp (angka saja)</string>
+    <string name="tags">Tag</string>
+    <string name="favorite">Favorit</string>
+    <string name="reviewed">Dikonfirmasi</string>
+    <string name="no_image">Gambar tidak tersedia. Pilih kembali gambar atau periksa izin foto.</string>
+    <string name="relink">Tautkan gambar</string>
+    <string name="filter_scan">Filter dan atur</string>
+    <string name="since">Sejak (YYYY-MM-DD)</string>
+    <string name="until_date">Sampai (YYYY-MM-DD)</string>
+    <string name="min_value">Minimum Rp</string>
+    <string name="max_value">Maksimum Rp</string>
+    <string name="bulk_star">Favoritkan semua hasil</string>
+    <string name="bulk_unstar">Hapus favorit dari hasil</string>
+    <string name="month_totals">Bulan ini • struk terkonfirmasi</string>
+    <string name="protected_export">Data pribadi dikecualikan. Periksa hasil sebelum berbagi.</string>
+    <string name="adjust_image">Potong dan luruskan</string>
+    <string name="adjust_hint">Ketuk empat sudut searah jarum jam dari kiri atas, atau gunakan seluruh gambar.</string>
+    <string name="contrast">Kontras tinggi</string>
+    <string name="rotate_image">Putar 90°</string>
+    <string name="reset_image">Atur ulang</string>
+    <string name="scan_now">Pindai</string>
+    <string name="batch_progress">Memproses %1$d dari %2$d</string>
+    <string name="batch_prompt">Impor %1$d gambar ke arsip lokal?</string>
+    <string name="batch_done">Selesai %1$d • Duplikat %2$d • Gagal %3$d</string>
+    <string name="retry_scan">Coba lagi</string>
+    <string name="title_scan">Judul</string>
+    <string name="format_date">Tanggal tidak valid</string>
+    <string name="images_pdf">PDF dengan foto</string>
+    <string name="source_filter">Sumber</string>
+    <string name="from_scan">Pindai manual</string>
+    <string name="pick_scan">Impor gambar</string>
 </resources>

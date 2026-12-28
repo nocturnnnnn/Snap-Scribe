@@ -108,9 +108,6 @@ enum class CaptureMode { DOCUMENT, WIFI }
 
 @Composable
 fun CameraCaptureRoute(
-    snapRepository: SnapRepository,
-    ocrProcessor: OcrProcessor,
-    smartClassifier: SmartClassifier,
     onBack: () -> Unit,
     onSnapCaptured: (String) -> Unit,
     onShowMessage: (String) -> Unit,
@@ -124,50 +121,11 @@ fun CameraCaptureRoute(
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
 
     val captureErrorMsg = stringResource(R.string.camera_capture_error)
-    val noTextMsg = stringResource(R.string.camera_no_text_detected)
-
-    suspend fun processAndSaveImage(imageUri: Uri, deleteOnEmptyOrError: File? = null) {
-        val ocrResult = runCatching { ocrProcessor.processUri(imageUri) }
-            .onFailure {
-                deleteOnEmptyOrError?.delete()
-                onShowMessage(captureErrorMsg)
-            }
-            .getOrNull() ?: return
-
-        if (ocrResult.lines.isEmpty()) {
-            deleteOnEmptyOrError?.delete()
-            onShowMessage(noTextMsg)
-            return
-        }
-
-        val snap = smartClassifier.classify(
-            lines = ocrResult.lines,
-            blocks = ocrResult.blocks,
-            image = ImageSource.Uri(imageUri.toString()),
-            source = SnapSource.SCANNED,
-        )
-        // Picker and MediaStore URIs may point to the same bytes. OCR alone
-        // cannot identify a duplicate, since different images may share text.
-        if (deleteOnEmptyOrError != null) {
-            val candidates = snapRepository.observeSnaps().first()
-            val existing = withContext(Dispatchers.IO) {
-                candidates.firstOrNull { saved ->
-                    val image = saved.image as? ImageSource.Uri ?: return@firstOrNull false
-                    saved.fullText == snap.fullText && runCatching {
-                        context.contentResolver.openInputStream(Uri.parse(image.uriString))?.use { original ->
-                            deleteOnEmptyOrError.inputStream().use { copy -> sameImage(original, copy) }
-                        } == true
-                    }.getOrDefault(false)
-                }
-            }
-            if (existing != null) {
-                deleteOnEmptyOrError.delete()
-                onSnapCaptured(existing.id)
-                return
-            }
-        }
-        snapRepository.addSnap(snap)
-        onSnapCaptured(snap.id)
+    var pending by remember { mutableStateOf(emptyList<Uri>()) }
+    if (pending.isNotEmpty()) ImportDialog(pending) { id ->
+        pending.filter { it.scheme == "file" }.forEach { uri -> uri.path?.let { File(it).delete() } }
+        pending = emptyList()
+        if (id != null) onSnapCaptured(id)
     }
 
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
@@ -183,26 +141,8 @@ fun CameraCaptureRoute(
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-    ) { pickedUri: Uri? ->
-        if (pickedUri == null || isProcessing) return@rememberLauncherForActivityResult
-        isProcessing = true
-        scope.launch {
-            try {
-                val persistedFile = copyUriToSnapFile(context, pickedUri)
-                if (persistedFile == null) {
-                    onShowMessage(captureErrorMsg)
-                } else {
-                    processAndSaveImage(
-                        imageUri = Uri.fromFile(persistedFile),
-                        deleteOnEmptyOrError = persistedFile,
-                    )
-                }
-            } finally {
-                isProcessing = false
-            }
-        }
-    }
+        contract = ActivityResultContracts.PickMultipleVisualMedia(),
+    ) { uris -> pending = uris.filter { it.scheme == "content" } }
 
     CameraCaptureScreen(
         isProcessing = isProcessing,
@@ -236,10 +176,7 @@ fun CameraCaptureRoute(
                 try {
                     capture.flashMode = flashMode.toCameraXFlashMode()
                     capture.awaitTakePicture(context, outputFile)
-                    processAndSaveImage(
-                        imageUri = Uri.fromFile(outputFile),
-                        deleteOnEmptyOrError = outputFile,
-                    )
+                    pending = listOf(Uri.fromFile(outputFile))
                 } catch (_: Exception) {
                     outputFile.delete()
                     onShowMessage(captureErrorMsg)
@@ -674,23 +611,8 @@ private fun FlashMode.toCameraXFlashMode(): Int = when (this) {
 }
 
 private fun createSnapOutputFile(context: Context): File {
-    val dir = File(context.filesDir, "snaps").apply { mkdirs() }
+    val dir = File(context.cacheDir, "capture").apply { mkdirs() }
     return File(dir, "snap_${System.currentTimeMillis()}.jpg")
-}
-
-private suspend fun copyUriToSnapFile(context: Context, uri: Uri): File? = withContext(Dispatchers.IO) {
-    val outputFile = createSnapOutputFile(context)
-    runCatching {
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            outputFile.outputStream().use { output ->
-                input.copyTo(output)
-            }
-        } ?: error("Cannot open URI")
-        outputFile
-    }.getOrElse {
-        outputFile.delete()
-        null
-    }
 }
 
 private suspend fun ImageCapture.awaitTakePicture(

@@ -37,7 +37,7 @@ class ProfileViewModel(
             session = session,
             snapCount = snaps.size,
             folderCount = SnapCategory.entries.size,
-            monthlyTotalRupiah = snaps.sumOf { it.amountRupiah ?: 0L },
+            monthlyTotalRupiah = snaps.filter { it.verified }.sumOf { it.amountRupiah ?: 0L },
             cacheSizeMb = settings.cacheSizeMb,
             biometricLockEnabled = settings.biometricLockEnabled,
         )

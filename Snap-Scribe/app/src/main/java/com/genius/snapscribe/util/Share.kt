@@ -92,9 +92,9 @@ fun executeQuickAction(
         QuickActionType.COPY_TEXT -> {
             copyToClipboard(
                 context = context,
-                label = snapTitle,
+                label = "SnapScribe",
                 text = action.payload,
-                isSensitive = action.type.isSensitive,
+                isSensitive = true,
             )
             onShowMessage(resources.getString(R.string.snackbar_copied))
         }

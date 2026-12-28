@@ -62,9 +62,7 @@ class DataStoreSettingsRepository(
             val biometricLock = prefs[KEY_BIOMETRIC_LOCK] ?: false
             val cacheSizeMb = prefs[KEY_CACHE_SIZE_MB] ?: computeCacheSizeMb()
 
-            val recentSearches = prefs[KEY_RECENT_SEARCHES]?.let { raw ->
-                runCatching { Json.decodeFromString<List<String>>(raw) }.getOrNull()
-            } ?: AppSettings.DEFAULT_RECENT_SEARCHES
+            val recentSearches = emptyList<String>()
 
             AppSettings(
                 themeMode = themeMode,
@@ -128,18 +126,7 @@ class DataStoreSettingsRepository(
         return dir.listFiles()?.sumOf { directorySizeBytes(it) } ?: 0L
     }
 
-    override suspend fun addRecentSearch(query: String) {
-        val clean = query.trim()
-        if (clean.length < 2) return
-        dataStore.edit { prefs ->
-            val current = prefs[KEY_RECENT_SEARCHES]?.let { raw ->
-                runCatching { Json.decodeFromString<List<String>>(raw) }.getOrNull()
-            } ?: AppSettings.DEFAULT_RECENT_SEARCHES
-            val updated = (listOf(clean) + current.filterNot { it.equals(clean, ignoreCase = true) })
-                .take(8)
-            prefs[KEY_RECENT_SEARCHES] = Json.encodeToString(updated)
-        }
-    }
+    override suspend fun addRecentSearch(query: String) = Unit
 
     override suspend fun clearRecentSearches() {
         dataStore.edit { prefs ->

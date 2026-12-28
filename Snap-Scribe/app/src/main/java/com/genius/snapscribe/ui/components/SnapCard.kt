@@ -68,7 +68,9 @@ fun SnapImage(
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data(image.uriString)
-                    .crossfade(true)
+                    .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
+                    .diskCachePolicy(coil3.request.CachePolicy.DISABLED)
+                    .crossfade(false)
                     .build(),
                 contentDescription = contentDescription,
                 contentScale = contentScale,
@@ -166,7 +168,9 @@ fun SnapCard(
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            ActionChipButton(
+            if (snap.hidden) androidx.compose.material3.TextButton(onClick = onClick) {
+                    Text(stringResource(R.string.reveal))
+                } else ActionChipButton(
                 action = action,
                 onClick = { onQuickAction(action) },
                 emphasized = action.type == QuickActionType.OPEN_MAPS,

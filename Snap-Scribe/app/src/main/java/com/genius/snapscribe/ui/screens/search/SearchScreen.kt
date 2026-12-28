@@ -134,6 +134,7 @@ fun SearchRoute(
             )
         },
         onProfileClick = onProfileClick,
+        onBulk = viewModel::favorite,
     )
 }
 
@@ -150,8 +151,13 @@ fun SearchScreen(
     onSnapClick: (String) -> Unit,
     onQuickAction: (QuickAction, String) -> Unit,
     onProfileClick: () -> Unit,
+    onBulk: (List<String>, Boolean) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
+    val filters = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(Filters()) }
+    val filtered = androidx.compose.runtime.remember(uiState.results, filters.value) {
+        uiState.results.filter { filters.value.accepts(it.snap) }
+    }
     val extended = SnapScribeTheme.extendedColors
 
     Column(
@@ -195,13 +201,18 @@ fun SearchScreen(
             item {
                 CategoryFilterRow(
                     selectedCategory = uiState.selectedCategory,
-                    totalCount = uiState.results.size,
+                    totalCount = filtered.size,
                     counts = emptyMap(),
                     onSelectCategory = onSelectCategory,
                     showCounts = false,
                 )
             }
 
+            item {
+                FilterMenu(filters.value, { filters.value = it }) { value ->
+                    onBulk(filtered.map { it.snap.id }, value)
+                }
+            }
             if (uiState.recentSearches.isNotEmpty()) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -246,14 +257,14 @@ fun SearchScreen(
                     StatusBadge(
                         text = pluralStringResource(
                             R.plurals.search_found_count,
-                            uiState.results.size,
-                            uiState.results.size,
+                            filtered.size,
+                            filtered.size,
                         ),
                     )
                 }
             }
 
-            if (uiState.results.isEmpty()) {
+            if (filtered.isEmpty()) {
                 item {
                     Surface(
                         shape = RoundedCornerShape(SnapSpacing.CardRadius),
@@ -283,7 +294,7 @@ fun SearchScreen(
                 }
             } else {
                 items(
-                    items = uiState.results,
+                    items = filtered,
                     key = { it.snap.id },
                 ) { hit ->
                     SearchResultCard(
@@ -419,7 +430,7 @@ private fun SearchResultCard(
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Verified,
+                        imageVector = snap.category.icon,
                         contentDescription = null,
                         tint = extended.onSuccess,
                         modifier = Modifier.size(16.dp),
@@ -433,7 +444,9 @@ private fun SearchResultCard(
                     )
                 }
 
-                ActionChipButton(
+                if (snap.hidden) androidx.compose.material3.TextButton(onClick = onClick) {
+                    Text(stringResource(R.string.reveal))
+                } else ActionChipButton(
                     action = action,
                     onClick = { onQuickAction(action) },
                     modifier = Modifier.defaultMinSize(minHeight = SnapSpacing.MinTouchTarget),

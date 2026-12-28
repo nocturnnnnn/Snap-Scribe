@@ -107,7 +107,10 @@ fun SnapDetailRoute(
         return
     }
 
+    if (!RevealGate(snap, onBack)) return
     SnapDetailScreen(
+        onCorrect = viewModel::correct,
+        onFavorite = viewModel::favorite,
         snap = snap,
         onBack = onBack,
         onZoomClick = { onZoomClick(snap.id) },
@@ -155,6 +158,8 @@ fun SnapDetailScreen(
     onShareAllText: () -> Unit,
     onCopyAllText: () -> Unit,
     onReminder: () -> Unit = {},
+    onCorrect: (Snap) -> Unit = {},
+    onFavorite: () -> Unit = {},
     onQuickAction: (QuickAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -188,7 +193,7 @@ fun SnapDetailScreen(
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Date + Share + Delete strip
+            ReviewBar(snap, onCorrect, onFavorite)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -344,7 +349,7 @@ fun SnapDetailScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.semantics { heading() },
                         )
-                        StatusBadge(text = stringResource(R.string.detail_verified_badge))
+                        StatusBadge(text = stringResource(if (snap.verified) R.string.reviewed else R.string.detail_verified_badge))
                     }
 
                     CategoryPill(
@@ -355,6 +360,7 @@ fun SnapDetailScreen(
 
                     Text(
                         text = highlightValue,
+                        fontFamily = com.genius.snapscribe.ui.theme.CodeFamily,
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )

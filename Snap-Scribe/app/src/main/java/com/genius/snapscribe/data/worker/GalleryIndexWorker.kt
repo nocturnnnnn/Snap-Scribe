@@ -21,6 +21,7 @@ class GalleryIndexWorker(
             scanner.scanNewImages(enabledFolders = settings.indexedFolders)
             Result.success()
         }.getOrElse {
+            if (it is kotlinx.coroutines.CancellationException) throw it
             if (runAttemptCount < 2) Result.retry() else Result.failure()
         }
     }
