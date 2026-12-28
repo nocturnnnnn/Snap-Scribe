@@ -23,7 +23,7 @@ class RoomSnapRepository(
 
     override fun search(query: String, category: SnapCategory?): Flow<List<SearchHit>> {
         val trimmed = query.trim()
-        val ftsQuery = buildFtsQuery(trimmed)
+        val ftsQuery = if (trimmed.any(Char::isDigit)) null else buildFtsQuery(trimmed)
 
         if (trimmed.isEmpty() || ftsQuery == null) {
             return observeSnaps(category).map { snaps ->
@@ -115,7 +115,7 @@ class RoomSnapRepository(
 
     private fun toSearchHitIfMatches(snap: Snap, query: String): SearchHit? {
         val snippet = snap.fullText.joinToString(" • ").ifBlank { snap.summary }
-        val matches = listOf(snap.title, snap.summary, snap.merchantOrTag, snippet)
+        val matches = matchesAmount(snap.amountRupiah, query) || listOf(snap.title, snap.summary, snap.merchantOrTag, snippet)
             .any { it.contains(query, ignoreCase = true) }
         if (!matches) return null
         return SearchHit(
@@ -140,4 +140,10 @@ class RoomSnapRepository(
         }
         return ranges.sortedBy { it.first }
     }
+}
+
+internal fun matchesAmount(amount: Long?, query: String): Boolean {
+    val value = query.trim().replace(Regex("""(?i)^(?:rp\.?|idr)\s*"""), "")
+    if (!Regex("""(?:\d+|\d{1,3}(?:[.,]\d{3})+)""").matches(value)) return false
+    return amount != null && value.filter(Char::isDigit).toLongOrNull() == amount
 }

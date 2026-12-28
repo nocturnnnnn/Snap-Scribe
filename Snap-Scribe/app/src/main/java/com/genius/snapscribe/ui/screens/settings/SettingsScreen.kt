@@ -66,11 +66,9 @@ import com.genius.snapscribe.R
 import com.genius.snapscribe.data.worker.GalleryIndexScheduler
 import com.genius.snapscribe.domain.model.AppLanguage
 import com.genius.snapscribe.domain.model.AppSettings
-import com.genius.snapscribe.domain.model.BillingCycle
 import com.genius.snapscribe.domain.model.SnapSource
 import com.genius.snapscribe.domain.model.TextScale
 import com.genius.snapscribe.domain.model.ThemeMode
-import com.genius.snapscribe.ui.components.ProUpsellCard
 import com.genius.snapscribe.ui.components.SegmentedSelector
 import com.genius.snapscribe.ui.components.SettingsCardSection
 import com.genius.snapscribe.ui.components.SnapBrandTopBar
@@ -81,14 +79,13 @@ import com.genius.snapscribe.ui.components.ToggleRow
 import com.genius.snapscribe.ui.theme.SnapScribeTheme
 import com.genius.snapscribe.ui.theme.SnapSpacing
 import com.genius.snapscribe.util.hasMediaPermission
-import com.genius.snapscribe.util.requiredMediaPermission
+import com.genius.snapscribe.util.requiredMediaPermissions
 
 @Composable
 fun SettingsRoute(
     viewModel: SettingsViewModel,
     galleryIndexScheduler: GalleryIndexScheduler? = null,
     onProfileClick: () -> Unit,
-    onProClick: (String) -> Unit,
     onShowMessage: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -97,8 +94,12 @@ fun SettingsRoute(
     val scanningStartedMsg = stringResource(R.string.home_scanning_started)
 
     val mediaPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { _ ->
+        val granted = hasMediaPermission(context)
+        if (!com.genius.snapscribe.util.hasFullMediaPermission(context)) {
+            android.widget.Toast.makeText(context, if (granted) R.string.selected_only else R.string.media_denied, android.widget.Toast.LENGTH_LONG).show()
+        }
         if (granted) {
             galleryIndexScheduler?.triggerImmediateScan()
             galleryIndexScheduler?.schedulePeriodicScan()
@@ -127,29 +128,28 @@ fun SettingsRoute(
         onToggleIndexedFolder = { source, enabled ->
             viewModel.toggleIndexedFolder(source, enabled)
             if (enabled && galleryIndexScheduler != null) {
-                if (hasMediaPermission(context)) {
+                if (com.genius.snapscribe.util.hasFullMediaPermission(context)) {
                     galleryIndexScheduler.triggerImmediateScan()
                     galleryIndexScheduler.schedulePeriodicScan()
                 } else {
-                    mediaPermissionLauncher.launch(requiredMediaPermission())
+                    mediaPermissionLauncher.launch(requiredMediaPermissions())
                 }
             }
         },
         onSelectThemeMode = viewModel::setThemeMode,
         onScanGalleryClick = if (galleryIndexScheduler != null) {
             {
-                if (hasMediaPermission(context)) {
+                if (com.genius.snapscribe.util.hasFullMediaPermission(context)) {
                     galleryIndexScheduler.triggerImmediateScan()
                     galleryIndexScheduler.schedulePeriodicScan()
                     onShowMessage(scanningStartedMsg)
                 } else {
-                    mediaPermissionLauncher.launch(requiredMediaPermission())
+                    mediaPermissionLauncher.launch(requiredMediaPermissions())
                 }
             }
         } else {
             null
         },
-        onProClick = { onProClick("settings") },
         onClearCache = {
             viewModel.clearCache()
             onShowMessage(cacheClearedMsg)
@@ -178,7 +178,6 @@ fun SettingsScreen(
     onSelectLanguage: (AppLanguage) -> Unit,
     onToggleIndexedFolder: (SnapSource, Boolean) -> Unit,
     onSelectThemeMode: (ThemeMode) -> Unit,
-    onProClick: () -> Unit,
     onClearCache: () -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -422,35 +421,6 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. SnapScribe Pro
-            item {
-                if (uiState.isPro) {
-                    val cycleText = when (uiState.proCycle) {
-                        BillingCycle.MONTHLY -> stringResource(R.string.pro_billing_monthly)
-                        BillingCycle.YEARLY, null -> stringResource(R.string.pro_billing_yearly)
-                    }
-                    SettingsCardSection(
-                        title = stringResource(R.string.settings_pro_title),
-                        subtitle = stringResource(R.string.settings_pro_desc_active, cycleText),
-                        icon = Icons.Outlined.AutoAwesome,
-                        iconContainerColor = extended.receiptsContainer,
-                        iconTint = extended.onReceiptsContainer,
-                    ) {
-                        SnapSecondaryButton(
-                            text = stringResource(R.string.settings_pro_cta_active),
-                            onClick = onProClick,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                } else {
-                    ProUpsellCard(
-                        title = stringResource(R.string.settings_pro_title),
-                        description = stringResource(R.string.settings_pro_desc_free),
-                        ctaLabel = stringResource(R.string.settings_pro_cta_free),
-                        onClick = onProClick,
-                    )
-                }
-            }
 
             // 6. Storage & Cache
             item {
@@ -632,7 +602,6 @@ private fun SettingsLightPreview() {
             onSelectLanguage = {},
             onToggleIndexedFolder = { _, _ -> },
             onSelectThemeMode = {},
-            onProClick = {},
             onClearCache = {},
             onProfileClick = {},
         )

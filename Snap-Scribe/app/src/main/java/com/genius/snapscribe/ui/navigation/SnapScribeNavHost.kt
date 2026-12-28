@@ -26,8 +26,6 @@ import com.genius.snapscribe.ui.screens.folders.FoldersViewModel
 import com.genius.snapscribe.ui.screens.home.HomeRoute
 import com.genius.snapscribe.ui.screens.home.HomeViewModel
 import com.genius.snapscribe.ui.screens.onboarding.IndexSetupRoute
-import com.genius.snapscribe.ui.screens.pro.ProRoute
-import com.genius.snapscribe.ui.screens.pro.ProViewModel
 import com.genius.snapscribe.ui.screens.profile.ProfileRoute
 import com.genius.snapscribe.ui.screens.profile.ProfileViewModel
 import com.genius.snapscribe.ui.screens.search.SearchRoute
@@ -155,8 +153,7 @@ fun SnapScribeNavHost(
                     viewModel = foldersViewModel,
                     onFolderClick = appState::navigateToFolderDetail,
                     onProfileClick = appState::navigateToProfile,
-                    onProClick = appState::navigateToPro,
-                    onShowMessage = onShowMessage,
+                    onSnapClick = { appState.navigateToSnapDetail(it) },
                 )
             }
 
@@ -194,7 +191,6 @@ fun SnapScribeNavHost(
                     viewModel = settingsViewModel,
                     galleryIndexScheduler = container.galleryIndexScheduler,
                     onProfileClick = appState::navigateToProfile,
-                    onProClick = appState::navigateToPro,
                     onShowMessage = onShowMessage,
                 )
             }
@@ -241,7 +237,6 @@ fun SnapScribeNavHost(
                     FolderDetailViewModel(
                         category = route.category,
                         snapRepository = container.snapRepository,
-                        sessionRepository = container.sessionRepository,
                     )
                 },
             )
@@ -250,7 +245,6 @@ fun SnapScribeNavHost(
                 onBack = { navController.popBackStack() },
                 onSnapClick = appState::navigateToSnapDetail,
                 onCameraClick = appState::navigateToCamera,
-                onProClick = appState::navigateToPro,
                 onShowMessage = onShowMessage,
             )
         }
@@ -258,7 +252,6 @@ fun SnapScribeNavHost(
         composable<CameraCaptureRoute> {
             CameraCaptureRoute(
                 snapRepository = container.snapRepository,
-                sessionRepository = container.sessionRepository,
                 ocrProcessor = container.ocrProcessor,
                 smartClassifier = container.smartClassifier,
                 onBack = { navController.popBackStack() },
@@ -267,7 +260,6 @@ fun SnapScribeNavHost(
                         popUpTo<CameraCaptureRoute> { inclusive = true }
                     }
                 },
-                onProClick = appState::navigateToPro,
                 onShowMessage = onShowMessage,
             )
         }
@@ -286,7 +278,6 @@ fun SnapScribeNavHost(
                 viewModel = profileViewModel,
                 onBack = { navController.popBackStack() },
                 onNavigateToAuth = { navController.navigate(AuthRoute) },
-                onNavigateToPro = appState::navigateToPro,
                 onSignedOut = {
                     navController.navigate(WelcomeRoute) {
                         popUpTo(0) { inclusive = true }
@@ -296,18 +287,5 @@ fun SnapScribeNavHost(
             )
         }
 
-        composable<ProRoute> {
-            val proViewModel: ProViewModel = viewModel(
-                factory = viewModelFactory {
-                    ProViewModel(sessionRepository = container.sessionRepository)
-                },
-            )
-            ProRoute(
-                viewModel = proViewModel,
-                onBack = { navController.popBackStack() },
-                onNavigateToAuth = { navController.navigate(AuthRoute) },
-                onShowMessage = onShowMessage,
-            )
-        }
     }
 }

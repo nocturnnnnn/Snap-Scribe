@@ -97,7 +97,6 @@ fun AuthRoute(
         onPasswordChange = viewModel::onPasswordChange,
         onRememberMeChange = viewModel::onRememberMeChange,
         onSignInClick = viewModel::signIn,
-        onGoogleSignInClick = viewModel::signInWithGoogle,
         onContinueOfflineClick = viewModel::continueOffline,
         onRegisterClick = onNavigateToRegister,
     )
@@ -110,7 +109,6 @@ fun AuthScreen(
     onPasswordChange: (String) -> Unit,
     onRememberMeChange: (Boolean) -> Unit,
     onSignInClick: () -> Unit,
-    onGoogleSignInClick: () -> Unit,
     onContinueOfflineClick: () -> Unit,
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -271,27 +269,6 @@ fun AuthScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.padding(vertical = 2.dp),
-                ) {
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = extended.cardBorder)
-                    Text(
-                        text = stringResource(R.string.auth_or_divider),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = extended.cardBorder)
-                }
-
-                SnapSecondaryButton(
-                    text = stringResource(R.string.auth_google_cta),
-                    leadingIcon = Icons.Outlined.AccountCircle,
-                    enabled = !uiState.isLoading,
-                    onClick = onGoogleSignInClick,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
         }
 
@@ -432,7 +409,6 @@ private fun AuthLightPreview() {
             onPasswordChange = {},
             onRememberMeChange = {},
             onSignInClick = {},
-            onGoogleSignInClick = {},
             onContinueOfflineClick = {},
             onRegisterClick = {},
         )
@@ -449,7 +425,6 @@ private fun AuthDarkPreview() {
             onPasswordChange = {},
             onRememberMeChange = {},
             onSignInClick = {},
-            onGoogleSignInClick = {},
             onContinueOfflineClick = {},
             onRegisterClick = {},
         )

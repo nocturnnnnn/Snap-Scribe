@@ -82,7 +82,7 @@ class SnapScribeNavigationTest {
     }
 
     @Test
-    fun tabSwitching_preservesFilter_andNavigatesToDetailAndPro() {
+    fun tabSwitching_preservesFilter_andNavigatesToDetailAndCollections() {
         val container = buildContainer(onboardingDone = true)
         setAppContent(container, initialOnboarding = true)
 
@@ -96,7 +96,7 @@ class SnapScribeNavigationTest {
         val allExtractedLabel = composeRule.activity.getString(R.string.detail_all_extracted)
         val backLabel = composeRule.activity.getString(R.string.action_back)
         val addFolderLabel = composeRule.activity.getString(R.string.folders_add_button)
-        val proCompareTitle = composeRule.activity.getString(R.string.pro_compare_title)
+        val collectionTitle = composeRule.activity.getString(R.string.collection_name)
 
         composeRule.onNodeWithText(homeTitle).assertIsDisplayed()
 
@@ -120,10 +120,10 @@ class SnapScribeNavigationTest {
         composeRule.onNodeWithText(backLabel).performClick()
         composeRule.onNodeWithText(homeTitle).assertIsDisplayed()
 
-        // Open Folders and tap + Folder -> opens Pro screen for Guest/Free
+        // Open Folders and tap + Folder -> opens the collection editor
         composeRule.onNodeWithText(foldersTab).performClick()
         composeRule.onNodeWithText(addFolderLabel).performClick()
-        composeRule.onNodeWithText(proCompareTitle).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(collectionTitle).performScrollTo().assertIsDisplayed()
     }
 }
 

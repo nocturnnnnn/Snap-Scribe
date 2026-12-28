@@ -1,9 +1,5 @@
 package com.genius.snapscribe.domain.model
 
-enum class BillingCycle {
-    MONTHLY,
-    YEARLY,
-}
 
 data class UserProfile(
     val name: String,
@@ -25,15 +21,5 @@ data class UserProfile(
 sealed interface Session {
     data object Guest : Session
 
-    data class FreeAccount(
-        val user: UserProfile,
-        val hasUsedTrial: Boolean = false,
-    ) : Session
-
-    data class Pro(
-        val user: UserProfile,
-        val cycle: BillingCycle,
-        val renewsAt: String,
-        val inTrial: Boolean,
-    ) : Session
+    data class FreeAccount(val user: UserProfile) : Session
 }

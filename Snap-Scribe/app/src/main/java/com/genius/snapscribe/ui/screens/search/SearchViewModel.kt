@@ -65,7 +65,6 @@ class SearchViewModel(
         val initials = when (session) {
             Session.Guest -> null
             is Session.FreeAccount -> session.user.initials
-            is Session.Pro -> session.user.initials
         }
         SearchUiState(
             query = query,

@@ -17,4 +17,3 @@ import kotlinx.serialization.Serializable
 @Serializable data class FolderDetailRoute(val category: SnapCategory)
 @Serializable data object CameraCaptureRoute
 @Serializable data object ProfileRoute
-@Serializable data class ProRoute(val source: String? = null)

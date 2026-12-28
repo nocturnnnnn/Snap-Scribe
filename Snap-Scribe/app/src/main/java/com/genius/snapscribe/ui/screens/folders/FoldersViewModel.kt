@@ -16,19 +16,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-data class CustomCollectionPreview(
-    val id: String,
-    val title: String,
-    val subtitle: String,
-    val count: Int,
-)
 
 data class FoldersUiState(
+    val scans: List<Snap> = emptyList(),
     val totalSlips: Int = 0,
     val smartFolders: List<CategoryStat> = emptyList(),
     val filterQuery: String = "",
-    val isPro: Boolean = false,
-    val customCollections: List<CustomCollectionPreview> = emptyList(),
     val userInitials: String? = null,
     val isSignedIn: Boolean = false,
 )
@@ -56,18 +49,11 @@ class FoldersViewModel(
         val initials = when (session) {
             Session.Guest -> null
             is Session.FreeAccount -> session.user.initials
-            is Session.Pro -> session.user.initials
         }
         FoldersUiState(
-            totalSlips = allSnaps.size,
+            scans = allSnaps, totalSlips = allSnaps.size,
             smartFolders = orderedStats,
             filterQuery = query,
-            isPro = session is Session.Pro,
-            customCollections = listOf(
-                CustomCollectionPreview("c1", "Renovasi Dapur", "Nota material & tukang", 14),
-                CustomCollectionPreview("c2", "Reimburse Kantor Q4", "Struk makan & transportasi", 9),
-                CustomCollectionPreview("c3", "Daftar Obat & Resep", "Apotek & jadwal kontrol", 6),
-            ),
             userInitials = initials,
             isSignedIn = session !is Session.Guest,
         )
@@ -88,6 +74,7 @@ data class SnapDateGroup(
 )
 
 data class FolderDetailUiState(
+    val loading: Boolean = true,
     val category: SnapCategory,
     val totalInCategory: Int = 0,
     val totalAmountRupiah: Long = 0L,
@@ -96,13 +83,11 @@ data class FolderDetailUiState(
     val selectedTag: String? = null,
     val query: String = "",
     val groups: List<SnapDateGroup> = emptyList(),
-    val isPro: Boolean = false,
 )
 
 class FolderDetailViewModel(
     private val category: SnapCategory,
     snapRepository: SnapRepository,
-    sessionRepository: SessionRepository,
 ) : ViewModel() {
 
     private val queryFlow = MutableStateFlow("")
@@ -112,8 +97,7 @@ class FolderDetailViewModel(
         snapRepository.observeSnaps(category),
         queryFlow,
         selectedTagFlow,
-        sessionRepository.session,
-    ) { categorySnaps, query, selectedTag, session ->
+    ) { categorySnaps, query, selectedTag ->
         val tags = categorySnaps
             .groupBy { it.merchantOrTag }
             .filterKeys { it.isNotBlank() }
@@ -124,6 +108,7 @@ class FolderDetailViewModel(
         val filtered = categorySnaps.filter { snap ->
             val tagOk = selectedTag == null || snap.merchantOrTag == selectedTag
             val queryOk = cleanQuery.isEmpty() ||
+                com.genius.snapscribe.data.repository.matchesAmount(snap.amountRupiah, cleanQuery) ||
                 snap.title.lowercase().contains(cleanQuery) ||
                 snap.summary.lowercase().contains(cleanQuery) ||
                 snap.merchantOrTag.lowercase().contains(cleanQuery) ||
@@ -136,6 +121,7 @@ class FolderDetailViewModel(
             .map { (key, snaps) -> SnapDateGroup(key = key, snaps = snaps) }
 
         FolderDetailUiState(
+            loading = false,
             category = category,
             totalInCategory = categorySnaps.size,
             totalAmountRupiah = categorySnaps.sumOf { it.amountRupiah ?: 0L },
@@ -144,7 +130,6 @@ class FolderDetailViewModel(
             selectedTag = selectedTag,
             query = query,
             groups = grouped,
-            isPro = session is Session.Pro,
         )
     }.stateIn(
         scope = viewModelScope,

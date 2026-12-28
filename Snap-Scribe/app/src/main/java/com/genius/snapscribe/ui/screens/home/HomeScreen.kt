@@ -76,7 +76,7 @@ import com.genius.snapscribe.ui.theme.SnapSpacing
 import com.genius.snapscribe.util.createVoiceSearchIntent
 import com.genius.snapscribe.util.executeQuickAction
 import com.genius.snapscribe.util.hasMediaPermission
-import com.genius.snapscribe.util.requiredMediaPermission
+import com.genius.snapscribe.util.requiredMediaPermissions
 import java.time.Instant
 
 @Composable
@@ -99,8 +99,12 @@ fun HomeRoute(
     val scanningStarted = stringResource(R.string.home_scanning_started)
 
     val mediaPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { _ ->
+        val granted = hasMediaPermission(context)
+        if (!com.genius.snapscribe.util.hasFullMediaPermission(context)) {
+            android.widget.Toast.makeText(context, if (granted) R.string.selected_only else R.string.media_denied, android.widget.Toast.LENGTH_LONG).show()
+        }
         if (granted) {
             galleryIndexScheduler?.triggerImmediateScan()
             galleryIndexScheduler?.schedulePeriodicScan()
@@ -150,7 +154,7 @@ fun HomeRoute(
                     galleryIndexScheduler.schedulePeriodicScan()
                     onShowMessage(scanningStarted)
                 } else {
-                    mediaPermissionLauncher.launch(requiredMediaPermission())
+                    mediaPermissionLauncher.launch(requiredMediaPermissions())
                 }
             }
         } else {

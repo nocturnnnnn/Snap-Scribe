@@ -5,13 +5,10 @@ import android.content.Intent
 import android.content.res.Resources
 import android.net.Uri
 import android.provider.CalendarContract
-import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.genius.snapscribe.R
 import com.genius.snapscribe.domain.model.QuickAction
 import com.genius.snapscribe.domain.model.QuickActionType
-import com.genius.snapscribe.domain.model.Snap
-import java.io.File
 
 fun shareText(
     context: Context,
@@ -114,53 +111,4 @@ fun executeQuickAction(
             if (!dialPhone(context, action.payload)) onShowMessage(intentUnavailableMsg)
         }
     }
-}
-
-fun exportSnapsCsv(
-    context: Context,
-    categoryName: String,
-    snaps: List<Snap>,
-): Boolean = runCatching {
-    val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
-    val safeName = categoryName.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
-    val csvFile = File(exportDir, "snapscribe_${safeName.ifBlank { "export" }}.csv")
-
-    csvFile.bufferedWriter(Charsets.UTF_8).use { writer ->
-        writer.write("\uFEFF")
-        writer.write("Tanggal,Kategori,Judul,Merchant/Tag,Nominal (Rp),Ringkasan,Teks OCR\n")
-        snaps.forEach { snap ->
-            val fields = listOf(
-                snap.capturedAt.toString(),
-                snap.category.name,
-                snap.title,
-                snap.merchantOrTag,
-                snap.amountRupiah?.toString().orEmpty(),
-                snap.summary,
-                snap.fullText.joinToString(" | "),
-            )
-            writer.write(fields.joinToString(",") { csvEscape(it) })
-            writer.write("\n")
-        }
-    }
-
-    val uri = FileProvider.getUriForFile(
-        context,
-        "${context.packageName}.fileprovider",
-        csvFile,
-    )
-    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/csv"
-        putExtra(Intent.EXTRA_SUBJECT, "SnapScribe - $categoryName")
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    val chooser = Intent.createChooser(shareIntent, "Ekspor $categoryName").apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    context.startActivity(chooser)
-}.isSuccess
-
-private fun csvEscape(value: String): String {
-    val escaped = value.replace("\"", "\"\"")
-    return "\"$escaped\""
 }

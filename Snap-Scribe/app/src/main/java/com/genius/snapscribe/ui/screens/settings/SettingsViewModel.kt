@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.genius.snapscribe.data.local.SettingsRepository
 import com.genius.snapscribe.data.repository.SessionRepository
 import com.genius.snapscribe.domain.model.AppSettings
-import com.genius.snapscribe.domain.model.BillingCycle
 import com.genius.snapscribe.domain.model.Session
 import com.genius.snapscribe.domain.model.SnapSource
 import com.genius.snapscribe.domain.model.TextScale
@@ -18,8 +17,6 @@ import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
-    val isPro: Boolean = false,
-    val proCycle: BillingCycle? = null,
     val userInitials: String? = null,
     val isSignedIn: Boolean = false,
 )
@@ -36,12 +33,9 @@ class SettingsViewModel(
         val initials = when (session) {
             Session.Guest -> null
             is Session.FreeAccount -> session.user.initials
-            is Session.Pro -> session.user.initials
         }
         SettingsUiState(
             settings = settings,
-            isPro = session is Session.Pro,
-            proCycle = (session as? Session.Pro)?.cycle,
             userInitials = initials,
             isSignedIn = session !is Session.Guest,
         )

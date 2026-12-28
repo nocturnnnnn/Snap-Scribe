@@ -20,7 +20,6 @@ abstract class SnapScribeDatabase : RoomDatabase() {
                 SnapScribeDatabase::class.java,
                 "snapscribe.db",
             )
-                .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()
     }
 }

@@ -55,7 +55,6 @@ class HomeViewModel(
         val initials = when (session) {
             Session.Guest -> null
             is Session.FreeAccount -> session.user.initials
-            is Session.Pro -> session.user.initials
         }
         HomeUiState(
             snaps = sorted,

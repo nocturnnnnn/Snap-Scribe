@@ -46,7 +46,7 @@ import com.genius.snapscribe.ui.components.ToggleRow
 import com.genius.snapscribe.ui.theme.SnapScribeTheme
 import com.genius.snapscribe.ui.theme.SnapSpacing
 import com.genius.snapscribe.util.hasMediaPermission
-import com.genius.snapscribe.util.requiredMediaPermission
+import com.genius.snapscribe.util.requiredMediaPermissions
 import kotlinx.coroutines.launch
 
 @Composable
@@ -74,8 +74,12 @@ fun IndexSetupRoute(
     }
 
     val mediaPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { _ ->
+        val granted = hasMediaPermission(context)
+        if (!com.genius.snapscribe.util.hasFullMediaPermission(context)) {
+            android.widget.Toast.makeText(context, if (granted) R.string.selected_only else R.string.media_denied, android.widget.Toast.LENGTH_LONG).show()
+        }
         finishSetup(triggerScan = granted)
     }
 
@@ -92,7 +96,7 @@ fun IndexSetupRoute(
             ) {
                 finishSetup(triggerScan = galleryIndexScheduler != null && settings.indexedFolders.isNotEmpty())
             } else {
-                mediaPermissionLauncher.launch(requiredMediaPermission())
+                mediaPermissionLauncher.launch(requiredMediaPermissions())
             }
         },
     )

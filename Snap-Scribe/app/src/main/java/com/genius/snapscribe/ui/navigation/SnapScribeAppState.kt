@@ -77,9 +77,6 @@ class SnapScribeAppState(
         navController.navigate(ProfileRoute)
     }
 
-    fun navigateToPro(source: String? = null) {
-        navController.navigate(ProRoute(source = source))
-    }
 }
 
 @Composable

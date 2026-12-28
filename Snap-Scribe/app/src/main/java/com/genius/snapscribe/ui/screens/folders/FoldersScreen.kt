@@ -50,8 +50,6 @@ import com.genius.snapscribe.data.repository.CategoryStat
 import com.genius.snapscribe.domain.model.SnapCategory
 import com.genius.snapscribe.domain.model.ThemeMode
 import com.genius.snapscribe.ui.components.InfoTipCard
-import com.genius.snapscribe.ui.components.ProLockBadge
-import com.genius.snapscribe.ui.components.ProUpsellCard
 import com.genius.snapscribe.ui.components.SectionHeader
 import com.genius.snapscribe.ui.components.SnapBrandTopBar
 import com.genius.snapscribe.ui.components.SnapSearchField
@@ -65,25 +63,15 @@ fun FoldersRoute(
     viewModel: FoldersViewModel,
     onFolderClick: (SnapCategory) -> Unit,
     onProfileClick: () -> Unit,
-    onProClick: (String) -> Unit,
-    onShowMessage: (String) -> Unit,
+    onSnapClick: (String) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val proFolderMessage = stringResource(R.string.folders_my_collections)
 
     FoldersScreen(
         uiState = uiState,
         onFilterQueryChange = viewModel::onFilterQueryChange,
         onFolderClick = onFolderClick,
-        onProfileClick = onProfileClick,
-        onAddFolderClick = {
-            if (uiState.isPro) {
-                onShowMessage(proFolderMessage)
-            } else {
-                onProClick("folders")
-            }
-        },
-        onProUpsellClick = { onProClick("folders") },
+        onProfileClick = onProfileClick, onSnapClick = onSnapClick,
     )
 }
 
@@ -93,12 +81,11 @@ fun FoldersScreen(
     onFilterQueryChange: (String) -> Unit,
     onFolderClick: (SnapCategory) -> Unit,
     onProfileClick: () -> Unit,
-    onAddFolderClick: () -> Unit,
-    onProUpsellClick: () -> Unit,
+    onSnapClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val extended = SnapScribeTheme.extendedColors
-
+    val collections = rememberCollections(uiState.scans, onSnapClick)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -142,7 +129,7 @@ fun FoldersScreen(
                     }
 
                     OutlinedButton(
-                        onClick = onAddFolderClick,
+                        onClick = collections.create,
                         shape = RoundedCornerShape(50),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -234,115 +221,10 @@ fun FoldersScreen(
             item {
                 SectionHeader(
                     title = stringResource(R.string.folders_my_collections),
-                    trailing = { if (!uiState.isPro) ProLockBadge() },
                 )
             }
 
-            if (uiState.isPro) {
-                items(
-                    items = uiState.customCollections,
-                    key = { it.id },
-                ) { collection ->
-                    Surface(
-                        shape = RoundedCornerShape(SnapSpacing.CardRadius),
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        border = BorderStroke(1.dp, extended.cardBorder),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(SnapSpacing.md),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(extended.notesContainer),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Folder,
-                                    contentDescription = null,
-                                    tint = extended.onNotesContainer,
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = collection.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text = "${collection.subtitle} • ${collection.count} slips",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            } else {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        uiState.customCollections.take(2).forEach { preview ->
-                            Surface(
-                                onClick = onProUpsellClick,
-                                shape = RoundedCornerShape(SnapSpacing.CardRadius),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = BorderStroke(1.dp, extended.cardBorder),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(SnapSpacing.md),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(42.dp)
-                                            .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Lock,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(20.dp),
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = preview.title,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                        Text(
-                                            text = preview.subtitle,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    ProLockBadge()
-                                }
-                            }
-                        }
-
-                        ProUpsellCard(
-                            title = stringResource(R.string.folders_pro_upsell_title),
-                            description = stringResource(R.string.folders_pro_upsell_desc),
-                            ctaLabel = stringResource(R.string.folders_pro_upsell_cta),
-                            onClick = onProUpsellClick,
-                        )
-                    }
-                }
-            }
+            collections.rows(this, uiState.filterQuery)
 
             item {
                 InfoTipCard(
@@ -505,8 +387,6 @@ private fun FoldersLightPreview() {
             onFilterQueryChange = {},
             onFolderClick = {},
             onProfileClick = {},
-            onAddFolderClick = {},
-            onProUpsellClick = {},
         )
     }
 }

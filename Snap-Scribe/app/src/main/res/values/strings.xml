@@ -20,7 +20,6 @@
     <string name="cd_toggle_password">Tampilkan atau sembunyikan kata sandi</string>
     <string name="cd_zoom_image">Perbesar gambar</string>
     <string name="cd_sort_filter">Urutkan snap</string>
-    <string name="cd_pro_locked">Fitur SnapScribe Pro</string>
 
     <!-- Kategori (4 Kategori Spesifikasi) -->
     <string name="category_all">Semua</string>
@@ -41,7 +40,7 @@
     <string name="action_copy_resi">Salin Resi</string>
     <string name="action_open_maps">Buka Peta</string>
     <string name="action_open_link">Buka Tautan</string>
-    <string name="action_add_calendar">Tambah Kalender</string>
+    <string name="action_add_calendar">Buka kalender</string>
     <string name="action_call_phone">Telepon</string>
     <string name="action_copy_text">Salin Teks</string>
     <string name="action_copied">Tersalin ✓</string>
@@ -64,7 +63,7 @@
 
     <!-- Auth & Register -->
     <string name="auth_badge">Buku Catatan Digital Anda</string>
-    <string name="auth_subtitle">Buka catatan, struk belanja, dan slip tersimpan Anda dalam sekejap.</string>
+    <string name="auth_subtitle">Profil demo lokal opsional. Gunakan data contoh. Sandi tidak diverifikasi.</string>
     <string name="auth_card_title">Masuk Akun</string>
     <string name="auth_email_label">Email</string>
     <string name="auth_email_hint">nama@email.com</string>
@@ -73,14 +72,13 @@
     <string name="auth_remember_me">Ingat saya di perangkat ini</string>
     <string name="auth_sign_in_cta">Masuk ke SnapScribe</string>
     <string name="auth_or_divider">atau masuk dengan</string>
-    <string name="auth_google_cta">Masuk dengan Google</string>
     <string name="auth_offline_cta">Lanjutkan Mode Offline Gratis</string>
     <string name="auth_no_account">Belum punya akun?</string>
     <string name="auth_register_link">Daftar Sekarang</string>
     <string name="auth_footer_privacy">Enkripsi lokal &amp; data tetap aman di perangkat Anda.</string>
 
     <string name="register_title">Buat Akun Gratis</string>
-    <string name="register_subtitle">Buat akun gratis untuk masuk. Anda tetap di paket Free tanpa aktivasi trial otomatis.</string>
+    <string name="register_subtitle">Profil lokal hanya di perangkat ini.</string>
     <string name="register_name_label">Nama Lengkap</string>
     <string name="register_name_hint">Contoh: Budi Santoso</string>
     <string name="register_confirm_password_label">Konfirmasi Kata Sandi</string>
@@ -172,10 +170,6 @@
     <string name="folders_smart_section">Smart Folders</string>
     <string name="folders_auto_sorted">Sortir Otomatis</string>
     <string name="folders_my_collections">Koleksi Saya</string>
-    <string name="folders_pro_badge">PRO</string>
-    <string name="folders_pro_upsell_title">Folder Kustom Tanpa Batas</string>
-    <string name="folders_pro_upsell_desc">Kelompokkan struk proyek, garansi keluarga, atau perjalanan di satu folder khusus dengan SnapScribe Pro.</string>
-    <string name="folders_pro_upsell_cta">Lihat SnapScribe Pro</string>
     <string name="folders_tip_title">Tips Mengelompokkan Arsip</string>
     <string name="folders_tip_desc">Semua foto otomatis masuk ke 4 Smart Folders tanpa memakan memori ganda di penyimpanan HP Anda.</string>
     <plurals name="folders_slips_count">
@@ -185,13 +179,12 @@
     <string name="folders_nov_total">Total Bulan Ini:</string>
     <string name="folders_latest_label">Terbaru:</string>
 
-    <string name="folder_detail_total_label">TOTAL PENGELUARAN BULAN INI</string>
+    <string name="folder_detail_total_label">TOTAL DALAM FOLDER</string>
     <string name="folder_detail_count_label">TOTAL SLIP TERINDEKS</string>
     <string name="folder_detail_search_hint">Cari nominal, toko, atau kata kunci…</string>
-    <string name="folder_detail_export_pro">Ekspor PDF / Excel</string>
+    <string name="folder_detail_export">Ekspor PDF atau CSV</string>
     <string name="folder_detail_add_photo">+ Foto Baru</string>
     <string name="folder_detail_view_slip">Detail Slip ›</string>
-    <string name="folder_detail_export_done">Laporan %1$s berhasil diekspor (Demo Pro)</string>
     <string name="group_today">Hari Ini</string>
     <string name="group_yesterday">Kemarin</string>
 
@@ -204,7 +197,6 @@
     <string name="camera_grid">Grid</string>
     <string name="camera_detect_hint">Posisikan dokumen • Tahan stabil</string>
     <string name="camera_mode_doc">Dokumen / Struk</string>
-    <string name="camera_mode_handwritten">Tulisan Tangan</string>
     <string name="camera_mode_wifi">Wi-Fi &amp; Kode</string>
     <string name="camera_gallery">Galeri</string>
     <string name="camera_shutter_cd">Ambil foto dokumen</string>
@@ -254,11 +246,6 @@
     <string name="settings_theme_system">Ikuti HP</string>
     <string name="settings_theme_system_sub">Otomatis</string>
 
-    <string name="settings_pro_title">SnapScribe Pro</string>
-    <string name="settings_pro_desc_free">Cadangan cloud terenkripsi, ekspor PDF/Excel, OCR tulisan tangan &amp; pengingat jatuh tempo.</string>
-    <string name="settings_pro_desc_active">Langganan Pro aktif (%1$s). Kelola paket Anda di sini.</string>
-    <string name="settings_pro_cta_free">Lihat Fitur Pro &amp; Trial 7 Hari</string>
-    <string name="settings_pro_cta_active">Kelola SnapScribe Pro</string>
 
     <string name="settings_storage_title">Penyimpanan &amp; Cache</string>
     <string name="settings_storage_usage">%1$d MB cache indeks tersimpan di perangkat</string>
@@ -269,30 +256,23 @@
 
     <string name="settings_privacy_title" formatted="false">100% Brankas Privat</string>
     <string name="settings_privacy_badge">Khusus Perangkat</string>
-    <string name="settings_privacy_body">SnapScribe memproses OCR langsung di HP Anda. Struk belanja, nomor rekening, dan sandi Wi-Fi tidak diunggah ke server mana pun dalam mode dasar.</string>
+    <string name="settings_privacy_body">SnapScribe memproses OCR langsung di HP Anda. Struk belanja, nomor rekening, dan sandi Wi-Fi tidak diunggah ke server mana pun kecuali jika Anda membagikan atau mengekspornya.</string>
     <string name="settings_privacy_chip1">Tanpa Unggahan</string>
     <string name="settings_privacy_chip2">Terindeks Lokal</string>
-    <string name="settings_footer_version">SnapScribe v%1$s • Indeks Offline Sehat</string>
+    <string name="settings_footer_version">SnapScribe v%1$s</string>
 
     <!-- Profile Screen -->
     <string name="profile_title">Profil Akun</string>
     <string name="profile_guest_badge">MODE OFFLINE GRATIS</string>
     <string name="profile_guest_title">Anda Menggunakan Mode Offline</string>
-    <string name="profile_guest_desc" formatted="false">Semua foto dan teks tersimpan 100% di HP ini. Masuk atau buat akun gratis kapan saja jika ingin mengaktifkan cadangan Pro.</string>
+    <string name="profile_guest_desc" formatted="false">Semua fitur tersedia secara offline tanpa akun.</string>
     <string name="profile_guest_cta">Masuk / Buat Akun Gratis</string>
-    <string name="profile_plan_free">Paket Free Account</string>
-    <string name="profile_plan_pro">SnapScribe Pro Aktif</string>
     <string name="profile_stat_snaps">Slip Tersimpan</string>
     <string name="profile_stat_folders">Folder Aktif</string>
     <string name="profile_stat_month">Bulan Ini</string>
     <string name="profile_security_section">Informasi Pribadi &amp; Keamanan</string>
     <string name="profile_email_label">Email</string>
-    <string name="profile_verified_pill">Terverifikasi</string>
     <string name="profile_phone_label">Nomor HP</string>
-    <string name="profile_biometric_title">Kunci Aplikasi Biometrik</string>
-    <string name="profile_biometric_desc">Minta sidik jari / wajah saat membuka SnapScribe</string>
-    <string name="profile_subscription_section">Status Langganan</string>
-    <string name="profile_upgrade_cta">Tingkatkan ke Pro</string>
     <string name="profile_storage_section">Penyimpanan Lokal</string>
     <string name="profile_storage_desc">%1$d MB cache indeks lokal tersimpan aman di perangkat</string>
     <string name="profile_sign_out">Keluar Akun</string>
@@ -303,46 +283,12 @@
     <string name="profile_delete_local_msg">Seluruh indeks OCR lokal di aplikasi akan dihapus (foto asli di galeri tidak ikut terhapus).</string>
     <string name="profile_local_deleted">Data indeks lokal telah dibersihkan</string>
 
-    <!-- Pro / Paywall Screen -->
-    <string name="pro_title">SnapScribe Pro</string>
-    <string name="pro_hero_badge">TINGKATKAN ARSIP ANDA</string>
-    <string name="pro_hero_title">Cadangkan, Ekspor &amp; Ingatkan Otomatis</string>
-    <string name="pro_hero_subtitle">Fitur inti SnapScribe tetap gratis &amp; offline selamanya. Pro hadir untuk pengguna aktif &amp; keluarga.</string>
-    <string name="pro_billing_monthly">Bulanan</string>
-    <string name="pro_billing_yearly">Tahunan</string>
-    <string name="pro_price_monthly">Rp 19.000 / bulan</string>
-    <string name="pro_price_yearly">Rp 149.000 / tahun</string>
-    <string name="pro_yearly_save">Hemat 35%</string>
-    <string name="pro_compare_title">Perbandingan Paket Transparan</string>
-    <string name="pro_col_feature">Fitur</string>
-    <string name="pro_col_free">Free</string>
-    <string name="pro_col_pro">Pro</string>
-
-    <string name="pro_feat_ocr">OCR On-Device &amp; Scan Kamera</string>
-    <string name="pro_feat_categories">4 Kategori Otomatis</string>
-    <string name="pro_feat_search">Pencarian Cepat &amp; Suara</string>
-    <string name="pro_feat_actions">Tombol Salin &amp; Aksi Cepat</string>
-    <string name="pro_feat_a11y">Aksesibilitas Teks Besar &amp; Kontras</string>
-    <string name="pro_feat_cloud">Cadangan Cloud Terenkripsi &amp; Sinkronisasi</string>
-    <string name="pro_feat_export">Ekspor Laporan Struk (PDF &amp; Excel)</string>
-    <string name="pro_feat_expiry">Pengingat Jatuh Tempo &amp; Kedaluwarsa</string>
-    <string name="pro_feat_handwritten">OCR Tulisan Tangan &amp; Folder Kustom</string>
-    <string name="pro_feat_early">Akses Awal Fitur Baru</string>
-
-    <string name="pro_trial_title">Uji Coba Gratis 7 Hari Tanpa Risiko</string>
-    <string name="pro_trial_day0">Hari ini: Rp 0 — Buka semua fitur Pro langsung.</string>
-    <string name="pro_trial_day5">Hari ke-5: Pengingat otomatis sebelum masa coba berakhir.</string>
-    <string name="pro_trial_day7">Hari ke-7: Tagihan mulai berlaku sesuai paket pilihan.</string>
-    <string name="pro_trial_reassurance">Batalkan kapan saja. File &amp; indeks lokal di HP Anda tidak akan pernah terhapus.</string>
-
-    <string name="pro_cta_guest">Masuk untuk Berlangganan</string>
-    <string name="pro_cta_trial">Mulai Uji Coba Gratis 7 Hari</string>
-    <string name="pro_cta_subscribe">Berlangganan %1$s</string>
-    <string name="pro_active_title">SnapScribe Pro Aktif</string>
-    <string name="pro_active_trial_badge">Masa Percobaan 7 Hari</string>
-    <string name="pro_active_renews">Diperpanjang otomatis pada %1$s</string>
-    <string name="pro_cancel_demo">Batalkan Langganan</string>
-    <string name="pro_trial_started_msg">Uji coba gratis 7 hari aktif! Pengingat dikirim pada hari ke-5.</string>
-    <string name="pro_subscribed_msg">Langganan SnapScribe Pro berhasil diaktifkan.</string>
-    <string name="pro_cancelled_msg">Langganan dibatalkan. Anda kembali ke Free Account; file lokal tetap aman.</string>
+    <string name="collection_name">Nama koleksi</string>
+    <string name="collection_note">Catatan</string>
+    <string name="collection_empty">Ketuk + Folder untuk mengelompokkan hasil pindai.</string>
+    <string name="export_hint">Ekspor menyertakan teks OCR. Pilih lokasi tepercaya.</string>
+    <string name="export_saved">Laporan disimpan</string>
+    <string name="export_failed">Gagal menyimpan laporan</string>
+    <string name="selected_only">Hanya foto terpilih yang dapat diindeks.</string>
+    <string name="media_denied">Tanpa akses foto. Anda tetap dapat mengimpor satu gambar.</string>
 </resources>

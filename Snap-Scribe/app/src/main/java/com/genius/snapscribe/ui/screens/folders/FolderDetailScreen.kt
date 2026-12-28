@@ -52,7 +52,6 @@ import com.genius.snapscribe.domain.model.Snap
 import com.genius.snapscribe.domain.model.SnapCategory
 import com.genius.snapscribe.domain.model.ThemeMode
 import com.genius.snapscribe.ui.components.FilterPillChip
-import com.genius.snapscribe.ui.components.ProLockBadge
 import com.genius.snapscribe.ui.components.SnapBackTopBar
 import com.genius.snapscribe.ui.components.SnapImage
 import com.genius.snapscribe.ui.components.SnapPrimaryButton
@@ -61,7 +60,6 @@ import com.genius.snapscribe.ui.components.StatusBadge
 import com.genius.snapscribe.ui.theme.SnapScribeTheme
 import com.genius.snapscribe.ui.theme.SnapSpacing
 import com.genius.snapscribe.util.DateGroupKey
-import com.genius.snapscribe.util.exportSnapsCsv
 import com.genius.snapscribe.util.formatRelativeTimestamp
 import com.genius.snapscribe.util.formatRupiah
 import java.time.Instant
@@ -72,31 +70,18 @@ fun FolderDetailRoute(
     onBack: () -> Unit,
     onSnapClick: (String) -> Unit,
     onCameraClick: () -> Unit,
-    onProClick: (String) -> Unit,
     onShowMessage: (String) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val categoryName = stringResource(uiState.category.labelRes)
-    val intentUnavailable = stringResource(R.string.snackbar_intent_unavailable)
-
+    val export = rememberExport(uiState.groups.flatMap { it.snaps }, categoryName, onShowMessage)
     FolderDetailScreen(
         uiState = uiState,
         onBack = onBack,
         onQueryChange = viewModel::onQueryChange,
         onSelectTag = viewModel::onSelectTag,
         onSnapClick = onSnapClick,
-        onCameraClick = onCameraClick,
-        onExportClick = {
-            if (uiState.isPro) {
-                val snaps = uiState.groups.flatMap { it.snaps }
-                if (!exportSnapsCsv(context, categoryName, snaps)) {
-                    onShowMessage(intentUnavailable)
-                }
-            } else {
-                onProClick("export")
-            }
-        },
+        onCameraClick = onCameraClick, onExportClick = export,
     )
 }
 
@@ -239,6 +224,11 @@ fun FolderDetailScreen(
                 }
             }
 
+            if (uiState.loading) item { androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            else if (uiState.groups.isEmpty()) item {
+                Text(if (uiState.query.isBlank()) stringResource(R.string.home_empty_title)
+                    else stringResource(R.string.search_empty_title, uiState.query))
+            }
             uiState.groups.forEach { group ->
                 item(key = "header_${group.key}") {
                     val label = when (group.key) {
@@ -280,7 +270,6 @@ fun FolderDetailScreen(
             }
         }
 
-        // Bottom persistent bar: Export (Pro) + Add Photo
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
             modifier = Modifier.fillMaxWidth(),
@@ -296,6 +285,7 @@ fun FolderDetailScreen(
                 ) {
                     Surface(
                         onClick = onExportClick,
+                        enabled = uiState.groups.any { it.snaps.isNotEmpty() },
                         shape = RoundedCornerShape(50),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, extended.cardBorder),
@@ -308,13 +298,10 @@ fun FolderDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.FileDownload,
-                                contentDescription = stringResource(R.string.folder_detail_export_pro),
+                                contentDescription = stringResource(R.string.folder_detail_export),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp),
                             )
-                            if (!uiState.isPro) {
-                                ProLockBadge()
-                            }
                         }
                     }
 

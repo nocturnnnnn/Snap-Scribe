@@ -82,14 +82,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.genius.snapscribe.R
 import com.genius.snapscribe.data.ocr.OcrProcessor
 import com.genius.snapscribe.data.ocr.SmartClassifier
-import com.genius.snapscribe.data.repository.SessionRepository
 import com.genius.snapscribe.data.repository.SnapRepository
 import com.genius.snapscribe.domain.model.ImageSource
-import com.genius.snapscribe.domain.model.Session
 import com.genius.snapscribe.domain.model.SnapSource
 import com.genius.snapscribe.domain.model.ThemeMode
 import com.genius.snapscribe.ui.components.FilterPillChip
-import com.genius.snapscribe.ui.components.ProLockBadge
 import com.genius.snapscribe.ui.components.SnapBackTopBar
 import com.genius.snapscribe.ui.components.SnapPrimaryButton
 import com.genius.snapscribe.ui.components.StatusBadge
@@ -107,22 +104,18 @@ import kotlin.coroutines.resumeWithException
 import androidx.camera.core.Preview as CameraXPreview
 
 enum class FlashMode { AUTO, ON, OFF }
-enum class CaptureMode { DOCUMENT, HANDWRITTEN, WIFI }
+enum class CaptureMode { DOCUMENT, WIFI }
 
 @Composable
 fun CameraCaptureRoute(
     snapRepository: SnapRepository,
-    sessionRepository: SessionRepository,
     ocrProcessor: OcrProcessor,
     smartClassifier: SmartClassifier,
     onBack: () -> Unit,
     onSnapCaptured: (String) -> Unit,
-    onProClick: (String) -> Unit,
     onShowMessage: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val session by sessionRepository.session.collectAsStateWithLifecycle()
-    val isPro = session is Session.Pro
     val scope = rememberCoroutineScope()
 
     var hasCameraAccess by remember { mutableStateOf(hasCameraPermission(context)) }
@@ -212,7 +205,6 @@ fun CameraCaptureRoute(
     }
 
     CameraCaptureScreen(
-        isPro = isPro,
         isProcessing = isProcessing,
         flashMode = flashMode,
         onFlashModeChange = { next ->
@@ -227,7 +219,6 @@ fun CameraCaptureRoute(
                 )
             }
         },
-        onLockedModeClick = { onProClick("handwritten") },
         onShutterClick = { _ ->
             if (isProcessing) return@CameraCaptureScreen
             if (!hasCameraAccess) {
@@ -303,7 +294,7 @@ private fun CameraXPreviewBox(
                         surfaceProvider = previewView.surfaceProvider
                     }
                     val capture = ImageCapture.Builder()
-                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                         .setFlashMode(flashMode.toCameraXFlashMode())
                         .build()
                     provider.unbindAll()
@@ -373,11 +364,9 @@ private fun CameraPermissionPrompt(
 
 @Composable
 fun CameraCaptureScreen(
-    isPro: Boolean,
     isProcessing: Boolean,
     onBack: () -> Unit,
     onGalleryClick: () -> Unit,
-    onLockedModeClick: () -> Unit,
     onShutterClick: (CaptureMode) -> Unit,
     modifier: Modifier = Modifier,
     flashMode: FlashMode = FlashMode.AUTO,
@@ -564,18 +553,6 @@ fun CameraCaptureScreen(
                         onClick = { captureMode = CaptureMode.DOCUMENT },
                     )
                     FilterPillChip(
-                        label = stringResource(R.string.camera_mode_handwritten),
-                        icon = if (isPro) Icons.Outlined.AutoAwesome else Icons.Outlined.Lock,
-                        selected = captureMode == CaptureMode.HANDWRITTEN,
-                        onClick = {
-                            if (isPro) {
-                                captureMode = CaptureMode.HANDWRITTEN
-                            } else {
-                                onLockedModeClick()
-                            }
-                        },
-                    )
-                    FilterPillChip(
                         label = stringResource(R.string.camera_mode_wifi),
                         selected = captureMode == CaptureMode.WIFI,
                         onClick = { captureMode = CaptureMode.WIFI },
@@ -683,9 +660,6 @@ fun CameraCaptureScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (!isPro && captureMode == CaptureMode.HANDWRITTEN) {
-                            ProLockBadge()
-                        }
                     }
                 }
             }
@@ -748,11 +722,9 @@ private suspend fun ImageCapture.awaitTakePicture(
 private fun CameraDarkPreview() {
     SnapScribeTheme(themeMode = ThemeMode.DARK) {
         CameraCaptureScreen(
-            isPro = false,
             isProcessing = false,
             onBack = {},
             onGalleryClick = {},
-            onLockedModeClick = {},
             onShutterClick = {},
         )
     }

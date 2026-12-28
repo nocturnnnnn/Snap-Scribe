@@ -1,6 +1,5 @@
 package com.genius.snapscribe.data.repository
 
-import com.genius.snapscribe.domain.model.BillingCycle
 import com.genius.snapscribe.domain.model.Session
 import com.genius.snapscribe.domain.model.UserProfile
 import kotlinx.coroutines.delay
@@ -28,7 +27,6 @@ class FakeSessionRepository(
             }
             .ifBlank { "Budi Santoso" }
 
-        // Spec: signing in keeps user on Free Account without auto-starting Pro trial.
         _session.value = Session.FreeAccount(
             user = UserProfile(
                 name = localPart,
@@ -37,7 +35,6 @@ class FakeSessionRepository(
                 phone = "+62 812-3456-7890",
                 memberSince = "Nov 2024",
             ),
-            hasUsedTrial = false,
         )
     }
 
@@ -51,7 +48,6 @@ class FakeSessionRepository(
                 phone = "+62 812-3456-7890",
                 memberSince = "Nov 2024",
             ),
-            hasUsedTrial = false,
         )
     }
 
@@ -59,7 +55,6 @@ class FakeSessionRepository(
         if (delayMs > 0L) delay(delayMs)
         val cleanName = name.trim().ifBlank { "Pengguna Baru" }
         val cleanEmail = email.trim()
-        // Spec: creating a free account NEVER auto-activates a Pro trial.
         _session.value = Session.FreeAccount(
             user = UserProfile(
                 name = cleanName,
@@ -68,7 +63,6 @@ class FakeSessionRepository(
                 phone = "+62 812-0000-0000",
                 memberSince = "Nov 2026",
             ),
-            hasUsedTrial = false,
         )
     }
 
@@ -80,42 +74,4 @@ class FakeSessionRepository(
         _session.value = Session.Guest
     }
 
-    override suspend fun startTrial(cycle: BillingCycle) {
-        if (delayMs > 0L) delay(delayMs)
-        val user = extractUser() ?: return
-        _session.value = Session.Pro(
-            user = user,
-            cycle = cycle,
-            renewsAt = "27 Nov 2026",
-            inTrial = true,
-        )
-    }
-
-    override suspend fun subscribe(cycle: BillingCycle) {
-        if (delayMs > 0L) delay(delayMs)
-        val user = extractUser() ?: return
-        _session.value = Session.Pro(
-            user = user,
-            cycle = cycle,
-            renewsAt = if (cycle == BillingCycle.YEARLY) "20 Nov 2027" else "20 Des 2026",
-            inTrial = false,
-        )
-    }
-
-    override suspend fun cancelSubscription() {
-        if (delayMs > 0L) delay(delayMs)
-        val current = _session.value
-        if (current is Session.Pro) {
-            _session.value = Session.FreeAccount(
-                user = current.user,
-                hasUsedTrial = true,
-            )
-        }
-    }
-
-    private fun extractUser(): UserProfile? = when (val current = _session.value) {
-        Session.Guest -> null
-        is Session.FreeAccount -> current.user
-        is Session.Pro -> current.user
-    }
 }

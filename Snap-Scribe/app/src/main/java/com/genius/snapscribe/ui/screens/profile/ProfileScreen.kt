@@ -78,22 +78,21 @@ fun ProfileRoute(
     viewModel: ProfileViewModel,
     onBack: () -> Unit,
     onNavigateToAuth: () -> Unit,
-    onNavigateToPro: (String) -> Unit,
     onSignedOut: () -> Unit,
     onShowMessage: (String) -> Unit,
 ) {
+    val localContext = androidx.compose.ui.platform.LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val deletedMsg = stringResource(R.string.profile_local_deleted)
 
     ProfileScreen(
         uiState = uiState,
         onBack = onBack,
-        onBiometricChange = viewModel::setBiometricLock,
         onSignInClick = onNavigateToAuth,
-        onUpgradeProClick = { onNavigateToPro("profile") },
         onSignOutConfirm = { viewModel.signOut(onSignedOut = onSignedOut) },
         onDeleteLocalConfirm = {
             viewModel.deleteLocalData {
+                localContext.getSharedPreferences("collections", 0).edit().clear().apply()
                 onShowMessage(deletedMsg)
             }
         },
@@ -104,9 +103,7 @@ fun ProfileRoute(
 fun ProfileScreen(
     uiState: ProfileUiState,
     onBack: () -> Unit,
-    onBiometricChange: (Boolean) -> Unit,
     onSignInClick: () -> Unit,
-    onUpgradeProClick: () -> Unit,
     onSignOutConfirm: () -> Unit,
     onDeleteLocalConfirm: () -> Unit,
     modifier: Modifier = Modifier,
@@ -188,18 +185,9 @@ fun ProfileScreen(
                 is Session.FreeAccount -> {
                     AccountIdentityCard(
                         user = session.user,
-                        planLabel = stringResource(R.string.profile_plan_free),
-                        isPro = false,
                     )
                 }
 
-                is Session.Pro -> {
-                    AccountIdentityCard(
-                        user = session.user,
-                        planLabel = stringResource(R.string.profile_plan_pro),
-                        isPro = true,
-                    )
-                }
             }
 
             // 3-Column Local Archive Stats
@@ -245,7 +233,6 @@ fun ProfileScreen(
             val signedInUser = when (val s = uiState.session) {
                 Session.Guest -> null
                 is Session.FreeAccount -> s.user
-                is Session.Pro -> s.user
             }
             if (signedInUser != null) {
                 SettingsCardSection(
@@ -284,9 +271,6 @@ fun ProfileScreen(
                                 )
                             }
                         }
-                        if (signedInUser.emailVerified) {
-                            StatusBadge(text = stringResource(R.string.profile_verified_pill))
-                        }
                     }
 
                     HorizontalDivider(color = extended.cardBorder)
@@ -316,37 +300,8 @@ fun ProfileScreen(
                         }
                     }
 
-                    ToggleRow(
-                        title = stringResource(R.string.profile_biometric_title),
-                        description = stringResource(R.string.profile_biometric_desc),
-                        checked = uiState.biometricLockEnabled,
-                        onCheckedChange = onBiometricChange,
-                        icon = Icons.Outlined.Fingerprint,
-                    )
                 }
 
-                // Subscription Card
-                SettingsCardSection(
-                    title = stringResource(R.string.profile_subscription_section),
-                    subtitle = stringResource(
-                        if (uiState.session is Session.Pro) R.string.profile_plan_pro else R.string.profile_plan_free,
-                    ),
-                    icon = Icons.Outlined.AutoAwesome,
-                    iconContainerColor = extended.receiptsContainer,
-                    iconTint = extended.onReceiptsContainer,
-                ) {
-                    SnapSecondaryButton(
-                        text = stringResource(
-                            if (uiState.session is Session.Pro) {
-                                R.string.settings_pro_cta_active
-                            } else {
-                                R.string.profile_upgrade_cta
-                            },
-                        ),
-                        onClick = onUpgradeProClick,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
             }
 
             // Local Storage Section
@@ -433,8 +388,6 @@ fun ProfileScreen(
 @Composable
 private fun AccountIdentityCard(
     user: UserProfile,
-    planLabel: String,
-    isPro: Boolean,
 ) {
     val extended = SnapScribeTheme.extendedColors
     Surface(
@@ -491,11 +444,6 @@ private fun AccountIdentityCard(
                 text = "${user.handle} • ${user.memberSince}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            StatusBadge(
-                text = planLabel,
-                containerColor = if (isPro) extended.receiptsContainer else extended.successContainer,
-                contentColor = if (isPro) extended.onReceiptsContainer else extended.onSuccess,
             )
         }
     }
@@ -561,9 +509,7 @@ private fun ProfileGuestPreview() {
         ProfileScreen(
             uiState = ProfileUiState(session = Session.Guest, snapCount = 20, monthlyTotalRupiah = 1_448_500L),
             onBack = {},
-            onBiometricChange = {},
             onSignInClick = {},
-            onUpgradeProClick = {},
             onSignOutConfirm = {},
             onDeleteLocalConfirm = {},
         )

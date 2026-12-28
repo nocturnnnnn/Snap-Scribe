@@ -39,7 +39,7 @@ class SmartClassifier {
             }
             .toList()
         if (amountMatches.isNotEmpty()) {
-            val topAmount = amountMatches.max()
+            val topAmount = TOTAL_REGEX.find(fullJoined)?.groupValues?.get(1)?.filter(Char::isDigit)?.toLongOrNull()?.takeIf { it in amountMatches } ?: amountMatches.max()
             parsedAmountRupiah = topAmount
             entities += DetectedEntity(
                 type = EntityType.AMOUNT,
@@ -247,6 +247,7 @@ class SmartClassifier {
 
     private companion object {
         val AMOUNT_REGEX = Regex("""(?:Rp\.?|IDR)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,})(?:[.,]\d{2})?""", RegexOption.IGNORE_CASE)
+        val TOTAL_REGEX = Regex("""(?i)\btotal(?:\s+belanja)?[\s:=-]*(?:Rp\.?|IDR)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,})""")
         val PASSWORD_REGEX = Regex("""(?:Password|Pass|Sandi|Kata\s*Sandi|Key)\s*[:=]\s*([^\s,]+)""", RegexOption.IGNORE_CASE)
         val RESI_COURIER_REGEX = Regex("""\b(?:JNE[A-Z0-9]{6,}|SPXID[A-Z0-9]{6,}|JP\d{8,}|TK[A-Z0-9]{8,})\b""")
         val RESI_LABEL_REGEX = Regex("""(?:No\.?\s*Resi|Resi|Tracking|Nomor\s*Pelacakan)\s*[:#]?\s*([A-Z0-9-]{8,})""", RegexOption.IGNORE_CASE)

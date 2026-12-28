@@ -123,9 +123,12 @@ fun SnapDetailRoute(
                 onShowMessage(intentUnavailable)
             }
         },
+        onReminder = {
+            if (!com.genius.snapscribe.util.addCalendarEvent(context, "SnapScribe", "")) onShowMessage(intentUnavailable)
+        },
         onCopyAllText = {
             val allText = snap.fullText.joinToString("\n")
-            copyToClipboard(context, snap.title, allText)
+            copyToClipboard(context, resources.getString(R.string.app_name), allText, isSensitive = true)
             onShowMessage(resources.getString(R.string.snackbar_copied))
         },
         onQuickAction = { action ->
@@ -151,6 +154,7 @@ fun SnapDetailScreen(
     onDeleteConfirm: () -> Unit,
     onShareAllText: () -> Unit,
     onCopyAllText: () -> Unit,
+    onReminder: () -> Unit = {},
     onQuickAction: (QuickAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -442,6 +446,10 @@ fun SnapDetailScreen(
                         }
                     }
 
+                    SnapSecondaryButton(
+                        text = stringResource(R.string.action_add_calendar),
+                        onClick = onReminder, modifier = Modifier.fillMaxWidth(),
+                    )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
