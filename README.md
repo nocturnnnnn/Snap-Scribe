@@ -4,7 +4,13 @@
 
 Open **Snap-Scribe/** in Android Studio. The outer app and Gradle wrapper are the archived frontend prototype. Running the root wrapper builds that older app.
 
-The local 0.8 beta makes collections, notes and exports available offline to everyone. It has not been published. The screenshots and download below are for the previous version.
+## [Download SnapScribe 0.8 Beta for Android](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v0.8-beta/SnapScribe-0.8-beta.apk)
+
+Collections, notes and PDF/CSV exports are available offline to everyone. No payment or sign-in is required. On Android 8.0 or later, open the APK and choose Install or Update. If you use the GitHub 0.7 beta, install over it to keep your local scans.
+
+[Release notes and checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/tag/v0.8-beta)
+
+The screenshots below show the previous version.
 
 ## Published 0.7 beta
 

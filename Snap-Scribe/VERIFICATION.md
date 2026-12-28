@@ -28,7 +28,7 @@ The preserved copies are under ~/SnapScribe-builds/0.7-beta/. All four APK hashe
 e9ba0a6a287e15286804821008b9bdb03d559b71ecbd78881c3908c3625e97d6  SnapScribe-0.7-beta.apk
 ```
 
-The final signed artifact is /home/nocturn/SnapScribe-builds/0.8-beta/SnapScribe-0.8-beta.apk. This directory also holds SHA256SUMS.txt, signature.txt, package.txt, final08.log, the lint report and JVM test XML. The intermediate pre-lint build is separate and should not be distributed.
+The final signed artifact is ~/SnapScribe-builds/0.8-beta/SnapScribe-0.8-beta.apk. This directory also holds SHA256SUMS.txt, signature.txt, package.txt, final08.log, the lint report and JVM test XML.
 
 - Package com.genius.snapscribe, versionName 0.8-beta, versionCode 4, minSdk 26, target 37. Same package and signing certificate as versionCode 3, so installation is an in-place upgrade, not a second installed app. No downgrade or uninstall was performed.
 - The first debug lint pass found two Compose resource access errors. After correcting both, the full command passed in 6m 37s with 95 tasks, release assembly and Android test compilation successful, debug lint 0 errors and 21 warnings. The final temperature monitor recorded a peak of 79.75°C.
