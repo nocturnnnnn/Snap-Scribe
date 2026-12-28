@@ -10,6 +10,8 @@ import com.genius.snapscribe.domain.model.SnapCategory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
@@ -38,11 +40,10 @@ class HomeViewModel(
 
     val uiState: StateFlow<HomeUiState> = combine(
         snapRepository.observeSnaps(category = null),
-        snapRepository.observeCategoryStats(),
         selectedCategory,
         sortOrder,
         sessionRepository.session,
-    ) { allSnaps, stats, category, order, session ->
+    ) { allSnaps, category, order, session ->
         val filtered = if (category == null) {
             allSnaps
         } else {
@@ -59,13 +60,13 @@ class HomeViewModel(
         HomeUiState(
             snaps = sorted,
             totalCount = allSnaps.size,
-            categoryCounts = stats.mapValues { (_, stat) -> stat.count },
+            categoryCounts = allSnaps.groupingBy { it.category }.eachCount(),
             selectedCategory = category,
             sortOrder = order,
             userInitials = initials,
             isSignedIn = session !is Session.Guest,
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HomeUiState(),

@@ -17,16 +17,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
+import com.genius.snapscribe.di.AppContainer
 import com.genius.snapscribe.domain.model.ThemeMode
 import com.genius.snapscribe.ui.SnapScribeApp
 import com.genius.snapscribe.ui.theme.SnapScribeTheme
 import com.genius.snapscribe.util.hasMediaPermission
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
     private val vault by lazy { getSharedPreferences("device_gate", MODE_PRIVATE) }
@@ -113,38 +114,43 @@ class MainActivity : AppCompatActivity() {
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         receive(intent)
-        lockEnabled = vault.getBoolean("enabled", false)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
 
-        val container = (application as SnapScribeApplication).container
-        lifecycleScope.launch { container.settingsRepository.clearRecentSearches() }
-        val initialSettingsFlow = container.settingsRepository.settings.stateIn(
-            scope = lifecycleScope,
-            started = SharingStarted.Eagerly,
-            initialValue = null,
-        )
-
-        splashScreen.setKeepOnScreenCondition {
-            initialSettingsFlow.value == null
-        }
-
         enableEdgeToEdge()
-
         setContent {
-            val settingsOrNull by initialSettingsFlow.collectAsStateWithLifecycle()
-            val settings = settingsOrNull ?: return@setContent
-            val initialOnboardingDone = remember { settings.onboardingDone }
-            LaunchedEffect(settings.onboardingDone) {
-                if (settings.onboardingDone && hasMediaPermission(this@MainActivity)) {
-                    container.galleryIndexScheduler?.schedulePeriodicScan()
+            var services by remember { mutableStateOf<AppContainer?>(null) }
+            LaunchedEffect(Unit) {
+                val (enabled, app) = withContext(Dispatchers.IO) {
+                    vault.getBoolean("enabled", false) to (application as SnapScribeApplication).container
                 }
+                // Read the device gate before composing any archive content.
+                lockEnabled = enabled
+                services = app
+                app.settingsRepository.clearRecentSearches()
             }
-            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-                if (settings.onboardingDone && hasMediaPermission(this@MainActivity)) {
-                    container.galleryIndexScheduler?.triggerImmediateScan()
+            val container = services
+            val settings = container?.settingsRepository?.settings?.collectAsStateWithLifecycle(initialValue = null)?.value
+            if (container == null || settings == null) {
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center
+                ) { androidx.compose.material3.CircularProgressIndicator() }
+                return@setContent
+            }
+            val initialOnboardingDone = remember { settings.onboardingDone }
+            val owner = LocalLifecycleOwner.current
+            val canScan = settings.onboardingDone && (!lockEnabled || open)
+            LaunchedEffect(owner, canScan) {
+                if (canScan) owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    delay(1500)
+                    withContext(Dispatchers.IO) {
+                        if (hasMediaPermission(this@MainActivity)) {
+                            container.galleryIndexScheduler?.schedulePeriodicScan()
+                            container.galleryIndexScheduler?.triggerImmediateScan()
+                        }
+                    }
                 }
             }
             val systemDark = isSystemInDarkTheme()

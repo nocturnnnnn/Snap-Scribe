@@ -11,6 +11,17 @@ import com.genius.snapscribe.util.formatRupiah
 import java.time.Instant
 import java.util.UUID
 
+private fun receiptTitle(lines: List<String>, amount: Long?): String {
+    val merchant = lines.firstOrNull { it.length in 3..28 } ?: "Struk"
+    return if (amount == null) merchant else "$merchant – ${formatRupiah(amount)}"
+}
+
+internal fun Snap.reviewedTitle(input: String, lines: List<String>, total: Long?): String {
+    if (category != SnapCategory.RECEIPTS || input.trim() != title || amountRupiah == null ||
+        title != receiptTitle(fullText, amountRupiah)) return input.trim()
+    return receiptTitle(lines, total)
+}
+
 class SmartClassifier {
 
     fun classify(
@@ -227,10 +238,7 @@ class SmartClassifier {
     ): String {
         val firstLine = lines.firstOrNull()?.take(42)
         return when {
-            category == SnapCategory.RECEIPTS && amountRupiah != null -> {
-                val merchant = lines.firstOrNull { it.length in 3..28 } ?: "Struk"
-                "$merchant – ${formatRupiah(amountRupiah)}"
-            }
+            category == SnapCategory.RECEIPTS && amountRupiah != null -> receiptTitle(lines, amountRupiah)
             category == SnapCategory.CODES_LINKS && entities.isNotEmpty() -> {
                 val primary = entities.first()
                 when (primary.type) {
@@ -251,15 +259,19 @@ class SmartClassifier {
     // Only correct number-like tokens following an explicit currency marker.
     // The original lines and every secret or tracking character remain unchanged.
     private fun normalizeRupiah(line: String): String {
-        if (Regex("""(?i)otp|pin|sandi|pass|resi|rekening|account""").containsMatchIn(line)) return line
-        return Regex("""(?i)\b(?:rp\.?|idr)\s*([0-9oil.,]{4,})\b""").replace(line) { match ->
-            val token = match.groupValues[1]
+        if (PRIVATE_LINE.containsMatchIn(line)) return line
+        return CURRENCY_TOKEN.replace(line) { match ->
+            val token = match.groupValues[1].filterNot(Char::isWhitespace)
             if (token.count(Char::isDigit) < 2) match.value else
                 "Rp " + token.uppercase().replace('O','0').replace('I','1').replace('L','1')
         }
     }
 
     private companion object {
+        val PRIVATE_LINE = Regex("""(?i)otp|pin|sandi|pass|resi|rekening|account""")
+        val CURRENCY_TOKEN = Regex(
+            """(?i)\b(?:rp\.?|idr)[\p{Zs}\t]*([0-9oil]{1,3}(?:[\p{Zs}\t]*[.,][\p{Zs}\t]*[0-9oil]{3})+|[0-9oil]{4,})\b"""
+        )
         val AMOUNT_REGEX = Regex("""(?:Rp\.?|IDR)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,})(?:[.,]\d{2})?""", RegexOption.IGNORE_CASE)
         val TOTAL_REGEX = Regex("""(?i)\btotal(?:\s+belanja)?[\s:=-]*(?:Rp\.?|IDR)\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,})""")
         val PASSWORD_REGEX = Regex("""(?:Password|Pass|Sandi|Kata\s*Sandi|Key)\s*[:=]\s*([^\s,]+)""", RegexOption.IGNORE_CASE)

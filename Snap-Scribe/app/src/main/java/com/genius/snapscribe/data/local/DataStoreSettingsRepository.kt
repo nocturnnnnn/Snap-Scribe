@@ -16,6 +16,7 @@ import com.genius.snapscribe.domain.model.TextScale
 import com.genius.snapscribe.domain.model.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -74,7 +75,7 @@ class DataStoreSettingsRepository(
                 cacheSizeMb = cacheSizeMb,
                 recentSearches = recentSearches,
             )
-        }
+        }.flowOn(Dispatchers.IO)
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[KEY_THEME_MODE] = mode.name }

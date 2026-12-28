@@ -17,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.genius.snapscribe.R
 import com.genius.snapscribe.data.ocr.SmartClassifier
+import com.genius.snapscribe.data.ocr.reviewedTitle
 import com.genius.snapscribe.domain.model.*
 import com.genius.snapscribe.util.formatRupiah
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +90,7 @@ internal fun ReviewBar(snap: Snap, save: (Snap) -> Unit, favorite: () -> Unit) {
                 val total = amount.toLongOrNull()?.takeIf { snap.category == SnapCategory.RECEIPTS }
                 val entities = parsed.entities.filterNot { it.type == EntityType.AMOUNT }
                 val money = total?.let { DetectedEntity(EntityType.AMOUNT, formatRupiah(it)) }
-                save(snap.copy(title = title.trim(), fullText = lines, summary = parsed.summary, tags = tags.trim(),
+                save(snap.copy(title = snap.reviewedTitle(title, lines, total), fullText = lines, summary = parsed.summary, tags = tags.trim(),
                     merchantOrTag = shop.trim(), amountRupiah = total, entities = listOfNotNull(money) + entities,
                     verified = true, blocks = if (lines == snap.fullText) snap.blocks else emptyList()))
                 edit = false

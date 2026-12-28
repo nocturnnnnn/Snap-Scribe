@@ -2,6 +2,7 @@ package com.genius.snapscribe
 
 import com.genius.snapscribe.data.local.db.*
 import com.genius.snapscribe.data.ocr.SmartClassifier
+import com.genius.snapscribe.data.ocr.reviewedTitle
 import com.genius.snapscribe.domain.model.*
 import org.junit.Test
 import org.junit.Assert.*
@@ -17,6 +18,25 @@ class BetaNineTest {
         assertTrue(scan.fullText.contains("PIN: 1lO1"))
         assertTrue(scan.entities.any { it.value == "JNE0I1OABC" })
         assertTrue(scan.entities.any { it.type == EntityType.DATE })
+    }
+
+    @Test fun spacedTotalBeatsLargerCashPayment() {
+        val receipt = sample("KOPI SENJA", "Struk Pembelian", "Kopi", "25.000", "Roti",
+            "20.000", "TOTAL Rp 45. 000", "Tunai Rp 50.000")
+        assertEquals(45000L, receipt.amountRupiah)
+        assertEquals("KOPI SENJA – Rp 45.000", receipt.title)
+        assertEquals("TOTAL Rp 45. 000", receipt.fullText[6])
+        assertFalse(receipt.verified)
+        assertEquals(1450000L, sample("TOTAL IDR 1 . 450.\u202f000,00", "Tunai Rp 2.000.000").amountRupiah)
+    }
+
+    @Test fun correctionsKeepGeneratedTitlesInSync() {
+        val receipt = sample("KOPI SENJA", "TOTAL Rp 50.000")
+        assertEquals("KOPI SENJA – Rp 45.000", receipt.reviewedTitle(receipt.title, receipt.fullText, 45000))
+        assertEquals("KOPI SENJA", receipt.reviewedTitle(receipt.title, receipt.fullText, null))
+        assertEquals("Dinner", receipt.reviewedTitle("Dinner", receipt.fullText, 45000))
+        val named = receipt.copy(title = "Trip – Rp 50.000")
+        assertEquals(named.title, named.reviewedTitle(named.title, named.fullText, 45000))
     }
 
     @Test fun compoundFilters() {

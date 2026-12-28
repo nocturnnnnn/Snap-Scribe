@@ -6,6 +6,8 @@ import com.genius.snapscribe.data.local.db.toEntity
 import com.genius.snapscribe.domain.model.Snap
 import com.genius.snapscribe.domain.model.SnapCategory
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
 import com.genius.snapscribe.domain.model.preview
 import kotlinx.coroutines.flow.map
@@ -20,14 +22,14 @@ class RoomSnapRepository(
         } else {
             snapDao.observeByCategory(category.name)
         }
-        return source.map { entities -> entities.map { it.toDomain().preview() } }
+        return source.map { entities -> entities.map { it.toDomain().preview() } }.flowOn(Dispatchers.Default)
     }
 
     override fun search(query: String, category: SnapCategory?): Flow<List<SearchHit>> {
         val trimmed = query.trim()
         if (trimmed.isBlank()) return observeSnaps(category).map { rows ->
             rows.map { SearchHit(it, it.fullText.joinToString(" • "), emptyList()) }
-        }
+        }.flowOn(Dispatchers.Default)
         val tokens = Regex("""[\p{L}\p{N}]+""").findAll(trimmed).take(24).map { it.value }.toList()
         if (tokens.isEmpty()) return kotlinx.coroutines.flow.flowOf(emptyList())
         val queryText = tokens.joinToString(" ") { if (it.any(Char::isDigit)) "\"$it\"" else "\"$it*\"" }
@@ -51,7 +53,7 @@ class RoomSnapRepository(
                         else source.drop((first - 26).coerceAtLeast(0)).take(300)
                     SearchHit(snap, snippet, if (direct) listOf(trimmed.indices) else findMatchRanges(snippet, tokens.joinToString(" ")))
                 }
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     override suspend fun correct(snap: Snap) {
@@ -64,7 +66,7 @@ class RoomSnapRepository(
     }
 
     override fun observeSnap(id: String): Flow<Snap?> =
-        snapDao.observeById(id).map { it?.toDomain() }
+        snapDao.observeById(id).map { it?.toDomain() }.flowOn(Dispatchers.Default)
 
     override fun observeCategoryStats(): Flow<Map<SnapCategory, CategoryStat>> =
         observeSnaps(null).map { snaps ->
