@@ -1,5 +1,9 @@
 package com.genius.snapscribe.ui.components
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,15 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.genius.snapscribe.R
 import com.genius.snapscribe.data.sample.SampleSnaps
 import com.genius.snapscribe.domain.model.ImageSource
@@ -65,13 +66,16 @@ fun SnapImage(
 
         is ImageSource.Uri -> {
             val context = LocalContext.current
-            AsyncImage(
-                model = ImageRequest.Builder(context)
+            val request = remember(context, image.uriString) {
+                ImageRequest.Builder(context)
                     .data(image.uriString)
                     .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
                     .diskCachePolicy(coil3.request.CachePolicy.DISABLED)
                     .crossfade(false)
-                    .build(),
+                    .build()
+            }
+            AsyncImage(
+                model = request,
                 contentDescription = contentDescription,
                 contentScale = contentScale,
                 modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -102,11 +106,10 @@ fun SnapCard(
         shape = RoundedCornerShape(SnapSpacing.CardRadius),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, extended.cardBorder),
-        shadowElevation = if (extended.isDark) 0.dp else 1.dp,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(
@@ -129,7 +132,7 @@ fun SnapCard(
             }
 
             Column(
-                modifier = Modifier.padding(horizontal = 2.dp),
+                modifier = Modifier.padding(horizontal = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
@@ -142,6 +145,7 @@ fun SnapCard(
 
                 Text(
                     text = snap.title,
+                    minLines = 2,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -152,7 +156,7 @@ fun SnapCard(
                     Icon(
                         imageVector = snap.category.icon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = extended.categoryColors(snap.category).second,
                         modifier = Modifier.size(14.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))

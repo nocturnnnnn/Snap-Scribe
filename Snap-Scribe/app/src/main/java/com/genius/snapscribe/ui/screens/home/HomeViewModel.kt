@@ -1,5 +1,6 @@
 package com.genius.snapscribe.ui.screens.home
 
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.genius.snapscribe.data.repository.SessionRepository
@@ -38,20 +39,24 @@ class HomeViewModel(
     private val selectedCategory = MutableStateFlow<SnapCategory?>(null)
     private val sortOrder = MutableStateFlow(SnapSortOrder.NEWEST)
 
+    private val library = snapRepository.observeSnaps(category = null).map { snaps ->
+        snaps to snaps.groupingBy { it.category }.eachCount()
+    }
+
     val uiState: StateFlow<HomeUiState> = combine(
-        snapRepository.observeSnaps(category = null),
+        library,
         selectedCategory,
         sortOrder,
         sessionRepository.session,
-    ) { allSnaps, category, order, session ->
+    ) { (allSnaps, counts), category, order, session ->
         val filtered = if (category == null) {
             allSnaps
         } else {
             allSnaps.filter { it.category == category }
         }
         val sorted = when (order) {
-            SnapSortOrder.NEWEST -> filtered.sortedByDescending { it.capturedAt }
-            SnapSortOrder.OLDEST -> filtered.sortedBy { it.capturedAt }
+            SnapSortOrder.NEWEST -> filtered
+            SnapSortOrder.OLDEST -> filtered.asReversed()
         }
         val initials = when (session) {
             Session.Guest -> null
@@ -60,7 +65,7 @@ class HomeViewModel(
         HomeUiState(
             snaps = sorted,
             totalCount = allSnaps.size,
-            categoryCounts = allSnaps.groupingBy { it.category }.eachCount(),
+            categoryCounts = counts,
             selectedCategory = category,
             sortOrder = order,
             userInitials = initials,

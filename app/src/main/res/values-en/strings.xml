@@ -206,6 +206,7 @@
     <string name="camera_mode_handwritten">Handwritten Note</string>
     <string name="camera_mode_wifi">Wi-Fi &amp; Code</string>
     <string name="camera_gallery">Gallery</string>
+    <string name="camera_gallery_demo">Gallery access is unavailable in demo mode.</string>
     <string name="camera_shutter_cd">Capture document photo</string>
     <string name="camera_single_slip">Single Slip</string>
     <string name="camera_multi_slip">Multi Slip</string>

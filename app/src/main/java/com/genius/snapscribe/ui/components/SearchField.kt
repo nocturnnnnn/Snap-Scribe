@@ -1,5 +1,7 @@
 package com.genius.snapscribe.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -61,7 +63,11 @@ fun SnapSearchField(
     val extended = SnapScribeTheme.extendedColors
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val borderColor = if (focused) MaterialTheme.colorScheme.primary else extended.cardBorder
+    val borderColor by animateColorAsState(
+        if (focused) MaterialTheme.colorScheme.primary else extended.cardBorder,
+        tween(140),
+        label = "searchFocus",
+    )
     val borderWidth = if (focused) 1.5.dp else 1.dp
 
     Surface(
@@ -70,6 +76,10 @@ fun SnapSearchField(
         border = BorderStroke(borderWidth, borderColor),
         modifier = modifier
             .fillMaxWidth()
+            .then(
+                if (onClickOverride != null) Modifier.clickable(role = Role.Button, onClick = onClickOverride)
+                else Modifier,
+            )
             .defaultMinSize(minHeight = 56.dp),
     ) {
         Row(
@@ -90,8 +100,7 @@ fun SnapSearchField(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .defaultMinSize(minHeight = SnapSpacing.MinTouchTarget)
-                        .clickable(role = Role.Button, onClick = onClickOverride),
+                        .defaultMinSize(minHeight = SnapSpacing.MinTouchTarget),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     Text(
@@ -160,7 +169,7 @@ fun SnapSearchField(
                     modifier = Modifier
                         .size(SnapSpacing.MinTouchTarget)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                         .clickable(role = Role.Button, onClick = onVoiceSearchClick)
                         .semantics { contentDescription = micCd },
                     contentAlignment = Alignment.Center,
@@ -168,11 +177,7 @@ fun SnapSearchField(
                     Icon(
                         imageVector = Icons.Outlined.Mic,
                         contentDescription = null,
-                        tint = if (extended.isDark) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        },
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp),
                     )
                 }

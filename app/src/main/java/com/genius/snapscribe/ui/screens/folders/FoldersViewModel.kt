@@ -42,10 +42,9 @@ class FoldersViewModel(
 
     val uiState: StateFlow<FoldersUiState> = combine(
         snapRepository.observeCategoryStats(),
-        snapRepository.observeSnaps(null),
         sessionRepository.session,
         filterQuery,
-    ) { stats, allSnaps, session, query ->
+    ) { stats, session, query ->
         val clean = query.trim().lowercase()
         val orderedStats = SnapCategory.entries.mapNotNull { stats[it] }.filter { stat ->
             clean.isEmpty() ||
@@ -59,7 +58,7 @@ class FoldersViewModel(
             is Session.Pro -> session.user.initials
         }
         FoldersUiState(
-            totalSlips = allSnaps.size,
+            totalSlips = stats.values.sumOf { it.count },
             smartFolders = orderedStats,
             filterQuery = query,
             isPro = session is Session.Pro,

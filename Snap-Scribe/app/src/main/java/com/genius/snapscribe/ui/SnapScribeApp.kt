@@ -1,5 +1,11 @@
 package com.genius.snapscribe.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,7 +56,11 @@ fun SnapScribeApp(
             }
         },
         floatingActionButton = {
-            if (appState.showCaptureFab) {
+            AnimatedVisibility(
+                visible = appState.showCaptureFab,
+                enter = fadeIn(tween(140)) + scaleIn(tween(180), initialScale = 0.86f),
+                exit = fadeOut(tween(90)) + scaleOut(tween(100), targetScale = 0.9f),
+            ) {
                 SnapFab(onClick = appState::navigateToCamera)
             }
         },

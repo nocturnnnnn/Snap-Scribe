@@ -19,6 +19,7 @@ data class CategoryStat(
 )
 
 interface SnapRepository {
+    /** Emits snapshots ordered by capture time, newest first. */
     fun observeSnaps(category: SnapCategory? = null): Flow<List<Snap>>
     fun search(query: String, category: SnapCategory? = null): Flow<List<SearchHit>>
     fun observeSnap(id: String): Flow<Snap?>

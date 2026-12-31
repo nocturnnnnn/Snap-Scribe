@@ -99,11 +99,10 @@ fun SnapCard(
         shape = RoundedCornerShape(SnapSpacing.CardRadius),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         border = BorderStroke(1.dp, extended.cardBorder),
-        shadowElevation = if (extended.isDark) 0.dp else 1.dp,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(
@@ -126,7 +125,7 @@ fun SnapCard(
             }
 
             Column(
-                modifier = Modifier.padding(horizontal = 2.dp),
+                modifier = Modifier.padding(horizontal = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
@@ -139,6 +138,7 @@ fun SnapCard(
 
                 Text(
                     text = snap.title,
+                    minLines = 2,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -149,7 +149,7 @@ fun SnapCard(
                     Icon(
                         imageVector = snap.category.icon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = extended.categoryColors(snap.category).second,
                         modifier = Modifier.size(14.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))

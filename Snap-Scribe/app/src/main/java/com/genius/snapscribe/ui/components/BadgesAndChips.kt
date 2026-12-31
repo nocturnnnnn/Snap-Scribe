@@ -1,5 +1,8 @@
 package com.genius.snapscribe.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -141,9 +144,7 @@ fun CategoryFilterRow(
     showCounts: Boolean = true,
 ) {
     Row(
-        modifier = modifier
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = SnapSpacing.md),
+        modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FilterPillChip(
@@ -176,19 +177,22 @@ fun FilterPillChip(
     icon: ImageVector? = null,
 ) {
     val extended = SnapScribeTheme.extendedColors
-    val bg = if (selected) {
+    val targetBg = if (selected) {
         MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.surfaceContainerLowest
     }
-    val fg = if (selected) {
+    val targetFg = if (selected) {
         MaterialTheme.colorScheme.onPrimary
     } else {
         MaterialTheme.colorScheme.onSurface
     }
+    val bg by animateColorAsState(targetBg, tween(150), label = "filterBackground")
+    val fg by animateColorAsState(targetFg, tween(150), label = "filterContent")
     val border = if (selected) null else BorderStroke(1.dp, extended.cardBorder)
 
     Surface(
+        selected = selected,
         onClick = onClick,
         shape = RoundedCornerShape(50),
         color = bg,
@@ -196,7 +200,7 @@ fun FilterPillChip(
         modifier = modifier.defaultMinSize(minHeight = SnapSpacing.MinTouchTarget),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
@@ -218,11 +222,7 @@ fun FilterPillChip(
                 Spacer(modifier = Modifier.width(6.dp))
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
+                    color = fg.copy(alpha = if (selected) 0.18f else 0.07f),
                 ) {
                     Text(
                         text = count.toString(),

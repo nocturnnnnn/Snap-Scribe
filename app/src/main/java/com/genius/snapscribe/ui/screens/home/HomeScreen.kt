@@ -1,5 +1,7 @@
 package com.genius.snapscribe.ui.screens.home
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.animation.core.tween
 import android.app.Activity
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -187,7 +189,7 @@ fun HomeScreen(
         )
 
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 160.dp),
+            columns = GridCells.Adaptive(minSize = 152.dp),
             contentPadding = PaddingValues(
                 start = SnapSpacing.md,
                 end = SnapSpacing.md,
@@ -199,7 +201,21 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            brush = Brush.linearGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                    MaterialTheme.colorScheme.surfaceContainerLow,
+                                ),
+                            ),
+                            shape = RoundedCornerShape(24.dp),
+                        )
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -211,7 +227,7 @@ fun HomeScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.home_title),
-                                style = MaterialTheme.typography.headlineLarge,
+                                style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.semantics { heading() },
                             )
@@ -228,8 +244,7 @@ fun HomeScreen(
                         Surface(
                             onClick = { showSortSheet = true },
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            border = BorderStroke(1.dp, extended.cardBorder),
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(SnapSpacing.MinTouchTarget)
                                 .semantics { contentDescription = sortCd },
@@ -238,7 +253,7 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.Tune,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
                         }
@@ -269,7 +284,7 @@ fun HomeScreen(
             if (uiState.snaps.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     HomeEmptyState(
-                        modifier = Modifier.padding(vertical = 32.dp),
+                        modifier = Modifier.padding(vertical = 8.dp),
                     )
                 }
             } else {
@@ -278,6 +293,11 @@ fun HomeScreen(
                     key = { it.id },
                 ) { snap ->
                     SnapCard(
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = tween(140),
+                            placementSpec = tween(180),
+                            fadeOutSpec = tween(90),
+                        ),
                         snap = snap,
                         onClick = { onSnapClick(snap.id) },
                         onQuickAction = { action -> onQuickAction(action, snap.title) },
@@ -431,16 +451,16 @@ private fun HomeEmptyState(modifier: Modifier = Modifier) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(60.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ReceiptLong,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(28.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(30.dp),
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))

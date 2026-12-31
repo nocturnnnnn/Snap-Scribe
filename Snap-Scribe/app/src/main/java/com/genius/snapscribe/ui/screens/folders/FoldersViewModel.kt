@@ -1,5 +1,9 @@
 package com.genius.snapscribe.ui.screens.folders
 
+import com.genius.snapscribe.data.repository.categoryStats
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.genius.snapscribe.data.repository.CategoryStat
@@ -34,11 +38,12 @@ class FoldersViewModel(
     private val filterQuery = MutableStateFlow("")
 
     val uiState: StateFlow<FoldersUiState> = combine(
-        snapRepository.observeCategoryStats(),
-        snapRepository.observeSnaps(null),
+        snapRepository.observeSnaps().map { scans ->
+            scans to scans.categoryStats()
+        }.flowOn(Dispatchers.Default),
         sessionRepository.session,
         filterQuery,
-    ) { stats, allSnaps, session, query ->
+    ) { (allSnaps, stats), session, query ->
         val clean = query.trim().lowercase()
         val orderedStats = SnapCategory.entries.mapNotNull { stats[it] }.filter { stat ->
             clean.isEmpty() ||

@@ -9,12 +9,14 @@ import com.genius.snapscribe.data.repository.FakeSessionRepository
 import com.genius.snapscribe.data.repository.FakeSnapRepository
 import com.genius.snapscribe.data.repository.SessionRepository
 import com.genius.snapscribe.data.repository.SnapRepository
+import com.genius.snapscribe.data.worker.GalleryScanner
 
 class AppContainer(
     context: Context,
     val snapRepository: SnapRepository = FakeSnapRepository(),
     val settingsRepository: SettingsRepository = DataStoreSettingsRepository(context.applicationContext),
     val sessionRepository: SessionRepository = FakeSessionRepository(),
+    val galleryScanner: GalleryScanner? = null,
 )
 
 inline fun <reified VM : ViewModel> viewModelFactory(

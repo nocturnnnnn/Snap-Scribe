@@ -43,7 +43,7 @@ fun SnapBottomBar(
                     val label = stringResource(destination.labelRes)
                     NavigationBarItem(
                         selected = selected,
-                        onClick = { onSelectDestination(destination) },
+                        onClick = { if (!selected) onSelectDestination(destination) },
                         alwaysShowLabel = true,
                         icon = {
                             Icon(
@@ -60,9 +60,9 @@ fun SnapBottomBar(
                             )
                         },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                            indicatorColor = MaterialTheme.colorScheme.primary,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),

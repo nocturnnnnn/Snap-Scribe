@@ -1,5 +1,11 @@
 package com.genius.snapscribe.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
@@ -50,8 +56,27 @@ fun SnapScribeNavHost(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        enterTransition = { fadeIn() },
-        exitTransition = { fadeOut() },
+        enterTransition = {
+            val target = targetState.destination
+            when {
+                target.hasRoute<ZoomViewerRoute>() ->
+                    fadeIn(tween(150)) + scaleIn(tween(210), initialScale = 0.93f)
+                target.hasRoute<CameraCaptureRoute>() ->
+                    fadeIn(tween(140)) + slideInVertically(tween(210)) { it / 12 }
+                target.parent?.hasRoute<MainGraphRoute>() == true ->
+                    fadeIn(tween(150)) + slideInVertically(tween(160)) { it / 60 }
+                else -> fadeIn(tween(160)) + slideInVertically(tween(200)) { it / 28 }
+            }
+        },
+        exitTransition = { fadeOut(tween(100)) },
+        popEnterTransition = { fadeIn(tween(160)) },
+        popExitTransition = {
+            if (initialState.destination.hasRoute<ZoomViewerRoute>()) {
+                fadeOut(tween(130)) + scaleOut(tween(150), targetScale = 0.94f)
+            } else {
+                fadeOut(tween(120)) + slideOutVertically(tween(150)) { it / 32 }
+            }
+        },
         modifier = modifier,
     ) {
         composable<WelcomeRoute> {

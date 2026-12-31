@@ -19,6 +19,7 @@ data class CategoryStat(
 )
 
 interface SnapRepository {
+    /** Emits snapshots ordered by capture time, newest first. */
     fun observeSnaps(category: SnapCategory? = null): Flow<List<Snap>>
     fun search(query: String, category: SnapCategory? = null): Flow<List<SearchHit>>
     fun observeSnap(id: String): Flow<Snap?>
@@ -29,4 +30,22 @@ interface SnapRepository {
     suspend fun delete(id: String)
     suspend fun addSnap(snap: Snap)
     suspend fun clearAllLocalData()
+}
+
+internal fun List<Snap>.categoryStats(): Map<SnapCategory, CategoryStat> {
+    val grouped = groupBy { it.category }
+    return SnapCategory.entries.associateWith { cat ->
+        val matching = grouped[cat].orEmpty()
+        CategoryStat(
+            category = cat,
+            count = matching.size,
+            totalAmountRupiah = matching.filter { it.verified }.sumOf { it.amountRupiah ?: 0L },
+            latestSummary = matching.firstOrNull()?.title.orEmpty(),
+            topTags = matching.asSequence()
+                .map { it.merchantOrTag }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .take(3).toList(),
+        )
+    }
 }

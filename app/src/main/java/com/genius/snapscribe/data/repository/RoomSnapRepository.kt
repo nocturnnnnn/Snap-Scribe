@@ -1,5 +1,7 @@
 package com.genius.snapscribe.data.repository
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import com.genius.snapscribe.data.local.db.SnapDao
 import com.genius.snapscribe.data.local.db.toDomain
 import com.genius.snapscribe.data.local.db.toEntity
@@ -18,7 +20,7 @@ class RoomSnapRepository(
         } else {
             snapDao.observeByCategory(category.name)
         }
-        return source.map { entities -> entities.map { it.toDomain() } }
+        return source.map { entities -> entities.map { it.toDomain() } }.flowOn(Dispatchers.Default)
     }
 
     override fun search(query: String, category: SnapCategory?): Flow<List<SearchHit>> {
@@ -38,7 +40,7 @@ class RoomSnapRepository(
                         toSearchHitIfMatches(snap, trimmed)
                     }
                 }
-            }
+            }.flowOn(Dispatchers.Default)
         }
 
         val ftsFlow = if (category == null) {
@@ -57,7 +59,7 @@ class RoomSnapRepository(
                     matchRanges = findMatchRanges(snippet, trimmed),
                 )
             }
-        }
+        }.flowOn(Dispatchers.Default)
     }
 
     override fun observeSnap(id: String): Flow<Snap?> =
@@ -65,21 +67,22 @@ class RoomSnapRepository(
 
     override fun observeCategoryStats(): Flow<Map<SnapCategory, CategoryStat>> =
         observeSnaps(null).map { snaps ->
+            val grouped = snaps.groupBy { it.category }
             SnapCategory.entries.associateWith { cat ->
-                val matching = snaps.filter { it.category == cat }
+                val matching = grouped[cat].orEmpty()
                 CategoryStat(
                     category = cat,
                     count = matching.size,
                     totalAmountRupiah = matching.sumOf { it.amountRupiah ?: 0L },
                     latestSummary = matching.firstOrNull()?.title.orEmpty(),
-                    topTags = matching
+                    topTags = matching.asSequence()
                         .map { it.merchantOrTag }
                         .filter { it.isNotBlank() }
                         .distinct()
-                        .take(3),
+                        .take(3).toList(),
                 )
             }
-        }
+        }.flowOn(Dispatchers.Default)
 
     override suspend fun updateCategory(id: String, category: SnapCategory) {
         snapDao.updateCategory(id = id, category = category.name)

@@ -70,21 +70,8 @@ class RoomSnapRepository(
 
     override fun observeCategoryStats(): Flow<Map<SnapCategory, CategoryStat>> =
         observeSnaps(null).map { snaps ->
-            SnapCategory.entries.associateWith { cat ->
-                val matching = snaps.filter { it.category == cat }
-                CategoryStat(
-                    category = cat,
-                    count = matching.size,
-                    totalAmountRupiah = matching.filter { it.verified }.sumOf { it.amountRupiah ?: 0L },
-                    latestSummary = matching.firstOrNull()?.title.orEmpty(),
-                    topTags = matching
-                        .map { it.merchantOrTag }
-                        .filter { it.isNotBlank() }
-                        .distinct()
-                        .take(3),
-                )
-            }
-        }
+            snaps.categoryStats()
+        }.flowOn(Dispatchers.Default)
 
     override suspend fun updateCategory(id: String, category: SnapCategory) {
         snapDao.updateCategory(id = id, category = category.name)
