@@ -1,3 +1,14 @@
+# SnapScribe 1.0 · build 7
+
+[Signed APK](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v1.0/SnapScribe-1.0.apk) · [Checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v1.0/SHA256SUMS.txt)
+
+- Android 8.0+, package `com.genius.snapscribe`. Build tools 36.0.0 verified the signature and certificate match with 0.9. Local files are in `~/SnapScribe-builds/1.0/`.
+- SHA-256 `a6a538d70733991f77b0edd15e0d5b07ab56d8189af8e9103790b1f9b7e4e23a`
+- Offline Gradle on JDK 17, one worker, with temperature monitoring. Tasks `testDebugUnitTest assembleRelease lintDebug` passed. All 32 tests in 10 suites passed with no skips. Lint reported 0 errors and 33 warnings. The offline permission and feature checks passed.
+- APK inspection confirmed both adaptive icon resources and the receipt foreground. Launcher rendering, in-place installation, biometric unlock and physical device performance were not tested for this build. Device observations below apply to 0.9 only.
+
+---
+
 # SnapScribe 0.9 beta · build 6
 
 [Download the signed APK](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v0.9-beta/SnapScribe-0.9-beta.apk) · [Checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v0.9-beta/SHA256SUMS.txt)

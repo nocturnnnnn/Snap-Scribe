@@ -1,6 +1,6 @@
-# SnapScribe 0.9 beta
+# SnapScribe 1.0
 
-[Download SnapScribe 0.9 Beta for Android](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v0.9-beta/SnapScribe-0.9-beta.apk) · [Release notes and checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/tag/v0.9-beta)
+[Download SnapScribe 1.0 for Android](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v1.0/SnapScribe-1.0.apk) · [Release notes and checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/tag/v1.0)
 
 This directory contains the maintained Android application. The repository root also contains an older prototype. Build from this directory with the included Gradle wrapper, JDK 17 and Android SDK 37.
 
@@ -22,7 +22,7 @@ The release task produces an unsigned APK. See [local verification](VERIFICATION
 
 ## Upgrade and recovery
 
-Update over the signed 0.8 beta without uninstalling. Room upgrades schema 1 to 2, keeps IDs and user data and marks old auto-verified results as unconfirmed. Android backup and device transfer remain disabled. No hosted database, billing, authentication server, cloud sync or AI API is used. Dependencies may contribute network permissions.
+Update over the signed 0.8 or 0.9 beta without uninstalling. Room upgrades schema 1 to 2, keeps IDs and user data and marks old auto-verified results as unconfirmed. Android backup and device transfer remain disabled. No hosted database, billing, authentication server, cloud sync or AI API is used. Dependencies may contribute network permissions.
 
 Settings can export an encrypted snapshot of scan records, including text, fields, favorites and tags. Choose a local destination and a unique passphrase of at least 12 characters. There is no password recovery. Restore validates and merges records in one Room insert transaction, skipping existing IDs. Photos, source grants, collection membership, notes, settings and profiles are excluded. Relink original images separately. The encrypted file limit is 16 MiB. PDF and CSV are plaintext reports.
 

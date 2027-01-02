@@ -4,15 +4,21 @@
 
 Open **Snap-Scribe/** in Android Studio. The outer app and Gradle wrapper are the archived frontend prototype. Running the root wrapper builds that older app.
 
-## [Download SnapScribe 0.9 Beta for Android](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v0.9-beta/SnapScribe-0.9-beta.apk)
+## [Download SnapScribe 1.0 for Android](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v1.0/SnapScribe-1.0.apk)
+
+The 1.0 release adds the SnapScribe receipt icon, updated navigation animations and library performance improvements. Open the APK on Android 8.0 or later and choose **Update** over a signed GitHub beta to keep your local scans. Uninstalling deletes app data.
+
+[Release notes and checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/tag/v1.0)
+
+## Earlier releases
+
+### [Download SnapScribe 0.9 Beta for Android](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v0.9-beta/SnapScribe-0.9-beta.apk)
 
 Open the APK on Android 8.0 or later. Choose **Update** over the signed 0.7 or 0.8 beta to keep your scans. Uninstalling deletes app data.
 
 This free offline beta adds scan corrections, filters, favorites, tags, device unlock and encrypted backups of scan records. Check receipt totals before confirming. Existing records keep their original titles and amounts until you edit them.
 
 [Release notes and checksum](https://github.com/nocturnnnnn/Snap-Scribe/releases/tag/v0.9-beta)
-
-## Earlier releases
 
 ### [Download SnapScribe 0.8 Beta for Android](https://github.com/nocturnnnnn/Snap-Scribe/releases/download/v0.8-beta/SnapScribe-0.8-beta.apk)
 
